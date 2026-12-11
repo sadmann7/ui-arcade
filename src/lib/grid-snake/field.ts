@@ -22,7 +22,7 @@ export interface FieldInput {
   body: readonly Sample[];
   food: Cell | null;
   time: number;
-  hasSparks: boolean;
+  isAnimated: boolean;
 }
 
 export interface Field {
@@ -146,11 +146,11 @@ export function createField({ columns, rows, seed }: FieldOptions): Field {
     columns,
     rows,
     heat,
-    compute({ body, food, time, hasSparks }) {
+    compute({ body, food, time, isAnimated }) {
       rasterize(body, columns, rows, heat);
       const foodIndex = food ? food.row * columns + food.col : -1;
       if (foodIndex >= 0) {
-        const pulse = 0.75 + 0.25 * Math.sin(time * 6);
+        const pulse = isAnimated ? 0.75 + 0.25 * Math.sin(time * 6) : 0.9;
         heat[foodIndex] = Math.max(heat[foodIndex] ?? 0, pulse);
       }
       blurRows(heat, scratch, columns, rows);
@@ -167,7 +167,7 @@ export function createField({ columns, rows, seed }: FieldOptions): Field {
           glyphs[index] = 0;
         }
       }
-      if (hasSparks) {
+      if (isAnimated) {
         updateSparks(time);
         for (const spark of sparks) {
           if (levels[spark.index] !== 0) continue;

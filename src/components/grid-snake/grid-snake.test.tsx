@@ -81,7 +81,7 @@ it("fills the board with cells behind a grid whose one cell is the head", () => 
   expect(field().getAttribute("aria-hidden")).toBe("true");
   expect(field().querySelectorAll(".row > *")).toHaveLength(1200);
   expect(head().getAttribute("tabindex")).toBe("0");
-  expect(screen.getByText(/Attract mode/)).not.toBeNull();
+  expect(screen.getByText(/Arrow key or swipe to play/)).not.toBeNull();
 });
 
 it("takes over from attract mode on the first arrow and steers from the head", async () => {
@@ -90,7 +90,7 @@ it("takes over from attract mode on the first arrow and steers from the head", a
   await user.keyboard("{ArrowRight}");
   expect(document.activeElement).toBe(head());
   expect(said.at(-1)).toMatch(/^Playing\. Food at [A-Z]+\d+\./);
-  expect(screen.getByText(/Arrows or WASD steer/)).not.toBeNull();
+  expect(screen.getByText(/Arrows, WASD or swipe steer/)).not.toBeNull();
   await user.keyboard("{w}{ArrowLeft}");
   expect(document.activeElement).toBe(head());
 });
@@ -112,6 +112,20 @@ it("pauses with P and on blur, and Enter carries on", async () => {
   await user.click(screen.getByRole("button", { name: "Resume" }));
   expect(screen.queryByRole("button", { name: "Resume" })).toBeNull();
   expect(document.activeElement).toBe(head());
+});
+
+it("resumes with P after a click outside the board left focus on the page", async () => {
+  const user = userEvent.setup();
+  render(<GridSnake seed={1} />);
+  await user.keyboard("{ArrowRight}");
+  act(() => head().blur());
+  expect(screen.getByRole("button", { name: "Resume" })).not.toBeNull();
+  expect(document.activeElement).toBe(document.body);
+  await user.keyboard("p");
+  expect(screen.queryByRole("button", { name: "Resume" })).toBeNull();
+  expect(document.activeElement).toBe(head());
+  await user.keyboard("{Escape}");
+  expect(screen.getByRole("button", { name: "Resume" })).not.toBeNull();
 });
 
 it("pauses when focus leaves the board", async () => {

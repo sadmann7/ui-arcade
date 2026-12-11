@@ -70,7 +70,7 @@ describe("field", () => {
       body: [sample(10, 10, 2)],
       food: { row: 2, col: 3 },
       time: 0,
-      hasSparks: false,
+      isAnimated: false,
     });
     expect(frame.levels[9 * 20 + 9]).toBeGreaterThan(LEVELS / 2);
     expect(frame.glyphs[9 * 20 + 9]).toBeGreaterThan(0);
@@ -88,13 +88,13 @@ describe("field", () => {
       food: null,
       time: 1,
     };
-    const calm = field.compute({ ...input, hasSparks: false });
+    const calm = field.compute({ ...input, isAnimated: false });
     const lit = (frame: typeof calm) =>
       [...frame.glyphs].filter(
         (glyph, index) => glyph > 0 && frame.levels[index] === 0,
       ).length;
     expect(lit(calm)).toBe(0);
-    const sparkly = field.compute({ ...input, hasSparks: true });
+    const sparkly = field.compute({ ...input, isAnimated: true });
     expect(lit(sparkly)).toBeGreaterThan(0);
     expect(lit(sparkly)).toBeLessThan(40);
   });

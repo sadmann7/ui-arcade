@@ -48,6 +48,7 @@ const VECTORS: Record<Direction, [number, number]> = {
 };
 
 const HEADER = 24;
+const TOGGLES = new Set(["Enter", " ", "p", "P"]);
 const SCOPE = "[data-grid-snake-field]";
 const css = painterCss(SCOPE);
 
@@ -158,10 +159,11 @@ export function GridSnake({ seed }: GridSnakeProps) {
           body: snake.body(),
           food: snake.status() === "over" ? null : snake.food(),
           time: snake.time(),
-          hasSparks: false,
+          isAnimated: false,
         });
         surface.painter.paint(frame);
         surface.glow.paint(frame.glow);
+        onHead(snake.head());
       }
     }
     if (!isRunning) return;
@@ -170,7 +172,7 @@ export function GridSnake({ seed }: GridSnakeProps) {
       field: surface.field,
       painter: surface.painter,
       glow: surface.glow,
-      hasSparks: !isReducedMotion,
+      isAnimated: !isReducedMotion,
       onHead,
       onEvent: (event) => {
         if (event === "eat") {
@@ -277,15 +279,17 @@ export function GridSnake({ seed }: GridSnakeProps) {
         return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const direction = directionOf(event.key);
-      if (!direction && event.key !== "Enter") return;
+      const isToggle = TOGGLES.has(event.key);
+      if (!direction && !isToggle && event.key !== "Escape") return;
       event.preventDefault();
       board.focusHead();
       if (direction) onSteer(direction, true);
-      else onToggle();
+      else if (isToggle) onToggle();
+      else pause();
     }
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [board, onSteer, onToggle]);
+  }, [board, onSteer, onToggle, pause]);
 
   const dragRef = React.useRef<{ id: number; x: number; y: number } | null>(
     null,
@@ -294,7 +298,9 @@ export function GridSnake({ seed }: GridSnakeProps) {
   function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return;
     event.preventDefault();
-    if (statusRef.current === "playing") board.focusHead();
+    if (statusRef.current === "playing" || statusRef.current === "attract") {
+      board.focusHead();
+    }
     dragRef.current = {
       id: event.pointerId,
       x: event.clientX,
@@ -323,13 +329,19 @@ export function GridSnake({ seed }: GridSnakeProps) {
     pause();
   }
 
-  const columnIndexes = Array.from({ length: columns }, (_, col) => col);
-  const rowIndexes = Array.from({ length: rows }, (_, row) => row);
+  const columnIndexes = Array.from(
+    { length: Math.ceil(Math.max(0, area.width - HEADER) / cellSize) },
+    (_, col) => col,
+  );
+  const rowIndexes = Array.from(
+    { length: Math.ceil(Math.max(0, area.height - HEADER) / cellSize) },
+    (_, row) => row,
+  );
   const message =
     status === "attract"
-      ? "Attract mode. Press an arrow key or swipe to play."
+      ? "Arrow key or swipe to play"
       : status === "playing"
-        ? "Arrows or WASD steer · P or Esc pauses · Tab leaves"
+        ? "Arrows, WASD or swipe steer · P pauses"
         : status === "paused"
           ? "Paused."
           : `Game over. ${score} eaten.`;
@@ -359,14 +371,26 @@ export function GridSnake({ seed }: GridSnakeProps) {
           Grid Snake
           <span className="font-normal text-[#5d6f8e]">.xlsx</span>
         </h1>
-        <dl className="ml-auto flex shrink-0 gap-3 tabular-nums">
+        {status === "playing" ? (
+          <Button
+            onClick={pause}
+            className="ml-auto inline-flex h-7 shrink-0 items-center rounded-[3px] border border-[#22304a] px-2.5 font-sans text-xs text-[#e6edf7] hover:border-[#3ddc97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffb547]"
+          >
+            Pause
+          </Button>
+        ) : null}
+        <dl
+          className={`flex shrink-0 gap-3 tabular-nums ${status === "playing" ? "" : "ml-auto"}`}
+        >
           <div className="flex gap-1.5">
             <dt>Score</dt>
             <dd className="font-semibold text-[#ffd24a]">{score}</dd>
           </div>
           <div className="flex gap-1.5">
             <dt>Best</dt>
-            <dd className="font-semibold text-[#e6edf7]">{best}</dd>
+            <dd className="font-semibold text-[#e6edf7]">
+              {Math.max(best, score)}
+            </dd>
           </div>
         </dl>
       </header>
@@ -404,7 +428,7 @@ export function GridSnake({ seed }: GridSnakeProps) {
           {columnIndexes.map((col) => (
             <span
               key={col}
-              className="relative w-(--cell) shrink-0 overflow-hidden text-center text-[min(10px,calc(var(--cell)*0.55))] leading-6"
+              className="relative w-(--cell) shrink-0 overflow-hidden text-center text-[min(10px,calc(var(--cell)*0.62))] leading-6"
             >
               {columnName(col)}
             </span>

@@ -16,7 +16,7 @@ export interface LoopOptions {
   field: Field;
   painter: Painter;
   glow: GlowPainter;
-  hasSparks: boolean;
+  isAnimated: boolean;
   onHead: (cell: Cell) => void;
   onEvent: (event: SnakeEvent) => void;
   onStats: (stats: LoopStats) => void;
@@ -29,7 +29,7 @@ export function runLoop({
   field,
   painter,
   glow,
-  hasSparks,
+  isAnimated,
   onHead,
   onEvent,
   onStats,
@@ -54,7 +54,7 @@ export function runLoop({
       body: snake.body(),
       food: status === "over" ? null : snake.food(),
       time: snake.time(),
-      hasSparks,
+      isAnimated,
     });
     changed += painter.paint(frameData);
     glow.paint(frameData.glow);
