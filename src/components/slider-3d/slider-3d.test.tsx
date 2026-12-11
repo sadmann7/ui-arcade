@@ -1,5 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
@@ -55,6 +62,7 @@ beforeAll(() => {
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.restoreAllMocks();
   said.length = 0;
   startWorld.current = null;
@@ -69,7 +77,43 @@ function playerCoords() {
 }
 
 describe("Slider3D", () => {
-  test("names every control and lets an agent crush a 3D wall slider and reset walls with confirm", async () => {
+  test("shows slider rails by default and starts the 60s clock ready", () => {
+    render(<Slider3D />);
+
+    expect(
+      screen
+        .getByRole("button", { name: "Slider rails" })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(screen.getByText("Time left").nextElementSibling?.textContent).toBe(
+      "60.0s",
+    );
+  });
+
+  test("fades rails while walking and restores them when pointer enters viewport", async () => {
+    const user = userEvent.setup();
+    render(<Slider3D />);
+
+    const viewport = screen.getByRole("group", {
+      name: "3D raycaster viewport of 48 vertical sliders",
+    });
+    expect(viewport.hasAttribute("data-rails-faded")).toBe(false);
+
+    screen.getByRole("region", { name: "3D slider viewport stage" }).focus();
+    await user.keyboard("{w>}");
+    expect(viewport.hasAttribute("data-rails-faded")).toBe(true);
+
+    fireEvent.pointerEnter(viewport.parentElement as HTMLElement);
+    expect(viewport.hasAttribute("data-rails-faded")).toBe(false);
+
+    fireEvent.pointerLeave(viewport.parentElement as HTMLElement);
+    expect(viewport.hasAttribute("data-rails-faded")).toBe(true);
+
+    await user.keyboard("{/w}");
+    expect(viewport.hasAttribute("data-rails-faded")).toBe(false);
+  });
+
+  test("names every control and lets an agent crush a 3D wall slider with shake and reset walls with confirm", async () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     render(<Slider3D />);
 
@@ -104,13 +148,24 @@ describe("Slider3D", () => {
       steps: [{ ref: "Column 24", action: "setValue", args: [[45, 55]] }],
     });
     expect(bend.ok, bend.error?.message).toBe(true);
+    expect(said).toContain("Timer started. 60 seconds to collect 4 relics.");
 
     const crush = await agent.act({
       steps: [{ ref: "Column 24", action: "setValue", args: [[48, 52]] }],
     });
     expect(crush.ok, crush.error?.message).toBe(true);
-    expect(said).toContain("Collapsed crimson vault wall — passage opened!");
+    expect(
+      said.some((msg) =>
+        msg.startsWith("Collapsed crimson vault wall — passage opened!"),
+      ),
+    ).toBe(true);
+    expect(said.some((msg) => msg.includes("Timer started"))).toBe(true);
     expect(said).not.toContain("Perimeter wall is bedrock");
+    expect(
+      screen
+        .getByRole("region", { name: "3D slider viewport stage" })
+        .hasAttribute("data-shaking"),
+    ).toBe(true);
     expect(screen.getByText("Crushed").nextElementSibling?.textContent).toBe(
       "1",
     );
@@ -141,7 +196,12 @@ describe("Slider3D", () => {
     floor.focus();
     await user.keyboard("{ArrowUp>10}");
 
-    expect(said).toContain("Collapsed crimson vault wall — passage opened!");
+    expect(
+      said.some((msg) =>
+        msg.startsWith("Collapsed crimson vault wall — passage opened!"),
+      ),
+    ).toBe(true);
+    expect(said.some((msg) => msg.includes("Timer started"))).toBe(true);
     expect(said).not.toContain("Perimeter wall is bedrock");
     expect(sliderValue("Column 24 floor")).toBe(start + 7);
 
@@ -193,12 +253,18 @@ describe("Slider3D", () => {
     expect(playerCoords()).toBe(walked);
   });
 
-  test("announces an escape once and starts over with Play again", async () => {
+  test("shows a result card with Copy link when the fourth relic is collected and resets on Play again", async () => {
     const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+
     startWorld.current = {
-      player: { x: 13.4, y: 1.5, angle: 0 },
+      player: { x: 3.0, y: 2.5, angle: 0 },
       warps: {},
-      collectedRelics: RELICS.map((relic) => relic.id),
+      collectedRelics: RELICS.slice(1).map((relic) => relic.id),
       hasEscaped: false,
       bentCount: 0,
       collapsedCount: 0,
@@ -206,12 +272,36 @@ describe("Slider3D", () => {
     render(<Slider3D />);
 
     await user.click(screen.getByRole("button", { name: "Move forward" }));
+    expect(said.filter((msg) => msg.startsWith("Run complete!"))).toHaveLength(
+      1,
+    );
     expect(
-      said.filter((msg) => msg.startsWith("Labyrinth escaped")),
-    ).toHaveLength(1);
+      screen.getByRole("heading", { name: "All 4 relics recovered" }),
+    ).toBeDefined();
     expect(
-      screen.getByText(/^Labyrinth escaped —/).closest('[role="status"]'),
+      screen
+        .getByRole("group", {
+          name: "3D raycaster viewport of 48 vertical sliders",
+        })
+        .closest("[inert]"),
+    ).not.toBeNull();
+    expect(
+      screen
+        .getByRole("heading", { name: "All 4 relics recovered" })
+        .closest('[role="status"]'),
     ).toBeNull();
+    expect(
+      screen.getByText("Walls crushed").nextElementSibling?.textContent,
+    ).toBe("0");
+    expect(
+      screen.getByText("Slider drags").nextElementSibling?.textContent,
+    ).toBe("0");
+
+    await user.click(screen.getByRole("button", { name: "Copy link" }));
+    expect(writeText).toHaveBeenCalledTimes(1);
+    expect(writeText.mock.calls[0]?.[0]).toContain("outcome=won");
+    expect(writeText.mock.calls[0]?.[0]).toContain("relics=4");
+    expect(said).toContain("Run link copied to clipboard.");
 
     startWorld.current = null;
     await user.click(screen.getByRole("button", { name: "Play again" }));
@@ -223,6 +313,28 @@ describe("Slider3D", () => {
     expect(playerCoords()).toBe("(3.5, 7.5)");
   });
 
+  test("ends the run with a time-up result card after 60 seconds", async () => {
+    vi.useFakeTimers();
+    render(<Slider3D />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Move forward" }));
+    expect(said).toContain("Timer started. 60 seconds to collect 4 relics.");
+
+    act(() => {
+      vi.advanceTimersByTime(50_200);
+    });
+    expect(said).toContain("10 seconds remaining.");
+
+    act(() => {
+      vi.advanceTimersByTime(10_200);
+    });
+    expect(said).toContain("Time up! Collected 0 of 4 relics.");
+    expect(
+      screen.getByRole("heading", { name: "0 of 4 relics recovered" }),
+    ).toBeDefined();
+    expect(screen.getByRole("button", { name: "Copy link" })).toBeDefined();
+  });
+
   test("announces rails and mute once per shortcut", async () => {
     const user = userEvent.setup();
     render(
@@ -232,7 +344,7 @@ describe("Slider3D", () => {
     );
 
     await user.keyboard("tm");
-    expect(said.filter((msg) => msg === "Slider rails shown")).toHaveLength(1);
+    expect(said.filter((msg) => msg === "3D wall view")).toHaveLength(1);
     expect(said.filter((msg) => msg === "Muted")).toHaveLength(1);
   });
 
@@ -269,7 +381,7 @@ describe("Slider3D", () => {
       screen
         .getByRole("button", { name: "Slider rails" })
         .getAttribute("aria-pressed"),
-    ).toBe("true");
+    ).toBe("false");
     expect(
       screen
         .getByRole("button", { name: "Mute sound" })
@@ -308,6 +420,6 @@ describe("Slider3D", () => {
       screen
         .getByRole("button", { name: "Slider rails" })
         .getAttribute("aria-pressed"),
-    ).toBe("false");
+    ).toBe("true");
   });
 });

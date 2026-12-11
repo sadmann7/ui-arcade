@@ -6,6 +6,7 @@ export interface SoundEngine {
   playRelic: () => void;
   playReset: () => void;
   playVictory: () => void;
+  playTimeout: () => void;
   setMuted: (muted: boolean) => void;
   destroy: () => void;
 }
@@ -59,6 +60,51 @@ export function createSoundEngine(): SoundEngine {
     osc.stop(now + durationSec + 0.02);
   }
 
+  function noiseBurst(
+    durationSec: number,
+    filterFrequency: number,
+    endFilterFrequency: number,
+    volume: number,
+    delaySec = 0,
+  ) {
+    const audio = ensureContext();
+    if (!audio) return;
+    const frameCount = Math.max(1, Math.floor(audio.sampleRate * durationSec));
+    const buffer = audio.createBuffer(1, frameCount, audio.sampleRate);
+    const channel = buffer.getChannelData(0);
+    let seed = 0x51a7e3d1;
+    for (let i = 0; i < frameCount; i++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const sample = (seed / 0xffffffff) * 2 - 1;
+      const envelope = 1 - i / frameCount;
+      channel[i] = sample * envelope;
+    }
+
+    const now = audio.currentTime + delaySec;
+    const source = audio.createBufferSource();
+    source.buffer = buffer;
+
+    const filter = audio.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.Q.setValueAtTime(1.4, now);
+    filter.frequency.setValueAtTime(filterFrequency, now);
+    filter.frequency.exponentialRampToValueAtTime(
+      Math.max(80, endFilterFrequency),
+      now + durationSec,
+    );
+
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(volume, now + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(audio.destination);
+    source.start(now);
+    source.stop(now + durationSec + 0.02);
+  }
+
   return {
     playStep() {
       const now = performance.now();
@@ -74,8 +120,10 @@ export function createSoundEngine(): SoundEngine {
       tone(freq, 0.06, "sine", 0.05, 0, freq * 0.85);
     },
     playCollapse() {
-      tone(340, 0.12, "sawtooth", 0.07, 0, 96);
-      tone(520, 0.14, "triangle", 0.06, 0.06, 780);
+      noiseBurst(0.11, 1250, 260, 0.16, 0);
+      noiseBurst(0.065, 2200, 720, 0.1, 0.025);
+      tone(210, 0.12, "sawtooth", 0.09, 0, 56);
+      tone(125, 0.11, "triangle", 0.08, 0.015, 44);
     },
     playRelic() {
       tone(523, 0.09, "triangle", 0.08, 0);
@@ -90,6 +138,10 @@ export function createSoundEngine(): SoundEngine {
       tone(554, 0.1, "triangle", 0.08, 0.09);
       tone(659, 0.12, "triangle", 0.08, 0.18);
       tone(880, 0.24, "triangle", 0.09, 0.27);
+    },
+    playTimeout() {
+      tone(330, 0.14, "sawtooth", 0.07, 0, 220);
+      tone(220, 0.22, "sawtooth", 0.07, 0.15, 130);
     },
     setMuted(muted: boolean) {
       isMuted = muted;

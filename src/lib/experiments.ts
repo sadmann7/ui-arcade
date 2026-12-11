@@ -48,6 +48,12 @@ export const experiments: Experiment[] = [
       "500 sealed accordion rooms where Ctrl+F (beforematch) is your torch, greedy searches wake Mimics, and a reorderable Tree is your loot satchel.",
   },
   {
+    slug: "grid-snake",
+    title: "Grid Snake",
+    description:
+      "Snake swims through a spreadsheet. Every cell it covers turns into a glowing character, so the body reads as a heat map.",
+  },
+  {
     slug: "infinite-combobox",
     title: "Infinite combobox",
     description:

@@ -12,12 +12,18 @@ import {
   SelectValue,
 } from "@ui-sdk/react/select";
 import { Toggle } from "@ui-sdk/react/toggle";
+import { cn } from "cn";
 import Link from "next/link";
 
 import {
   RESOLUTION_CHOICES,
   type ResolutionColumns,
 } from "@/lib/slider-3d/raycaster";
+import {
+  formatRunSeconds,
+  type RunStatus,
+  type RunSummary,
+} from "@/lib/slider-3d/run";
 import { RELICS, type WorldState } from "@/lib/slider-3d/world";
 
 const RESOLUTION_ITEMS = RESOLUTION_CHOICES.map((count) => ({
@@ -32,7 +38,9 @@ function isResolution(value: number): value is ResolutionColumns {
 
 interface LabyrinthHeaderProps {
   world: WorldState;
-  frameMs: number | null;
+  remainingMs: number;
+  runStatus: RunStatus;
+  sharedRun: RunSummary | null;
   columns: ResolutionColumns;
   resolutionController: ReturnType<typeof createSelectController>;
   showRails: boolean;
@@ -45,7 +53,9 @@ interface LabyrinthHeaderProps {
 
 export function LabyrinthHeader({
   world,
-  frameMs,
+  remainingMs,
+  runStatus,
+  sharedRun,
   columns,
   resolutionController,
   showRails,
@@ -55,6 +65,15 @@ export function LabyrinthHeader({
   onMutedChange,
   onResetWalls,
 }: LabyrinthHeaderProps) {
+  const timerColor =
+    runStatus === "won"
+      ? "text-success"
+      : runStatus === "lost" ||
+          (runStatus === "running" && remainingMs <= 10_000)
+        ? "text-destructive"
+        : runStatus === "running" && remainingMs <= 15_000
+          ? "text-warning"
+          : "text-foreground";
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
       <div className="flex min-w-0 items-center gap-3.5">
@@ -78,9 +97,16 @@ export function LabyrinthHeader({
             Slider 3D
           </h1>
           <p className="font-ui text-xs leading-4 text-muted-foreground">
-            3D raycaster rendered purely in vertical range Sliders — grab any
-            thumb to bend walls.
+            {columns} vertical sliders as a 3D maze — crush crimson vaults and
+            collect {RELICS.length} relics in 60s.
           </p>
+          {sharedRun ? (
+            <p className="font-mono text-[11px] leading-4 text-primary">
+              Shared run to beat: {formatRunSeconds(sharedRun.elapsedMs)} ·{" "}
+              {sharedRun.relics}/{sharedRun.totalRelics} relics ·{" "}
+              {sharedRun.wallsCrushed} crushed · {sharedRun.sliderDrags} drags
+            </p>
+          ) : null}
         </div>
       </div>
 
@@ -104,10 +130,15 @@ export function LabyrinthHeader({
           </div>
           <div className="flex items-baseline gap-2 border-l border-border px-3 whitespace-nowrap">
             <dt className="font-ui text-[11px] leading-4 font-medium text-muted-foreground">
-              Frame
+              Time left
             </dt>
-            <dd className="font-mono text-base leading-5 font-semibold text-foreground tabular-nums">
-              {frameMs === null ? "—" : `${frameMs.toFixed(1)}ms`}
+            <dd
+              className={cn(
+                "font-mono text-base leading-5 font-semibold tabular-nums",
+                timerColor,
+              )}
+            >
+              {formatRunSeconds(remainingMs)}
             </dd>
           </div>
         </dl>
