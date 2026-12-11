@@ -49,6 +49,14 @@ const nextConfig: NextConfig = {
   ],
   redirects: async () => [
     { source: "/doom-pixels", destination: "/doom-grid", permanent: true },
+    { source: "/calendar-snake", destination: "/grid-snake", permanent: true },
+    { source: "/agent-advance", destination: "/", permanent: true },
+    { source: "/chiptune-daw", destination: "/", permanent: true },
+    { source: "/linux-grid", destination: "/", permanent: true },
+    { source: "/motion-editor", destination: "/", permanent: true },
+    { source: "/shader-studio", destination: "/", permanent: true },
+    { source: "/time-loop", destination: "/", permanent: true },
+    { source: "/trace-workbench", destination: "/", permanent: true },
   ],
 };
 

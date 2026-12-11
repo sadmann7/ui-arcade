@@ -2,7 +2,7 @@
 
 ![UI Arcade](.github/logo.png)
 
-Interfaces you can play with: deep browser tools, agent-native demos and toys.
+Interfaces you can play with: UI components pushed somewhere they were never meant to go, such as Doom in a data grid or Tetris in a menu.
 
 Play it at [ui-arcade.com](https://ui-arcade.com).
 
