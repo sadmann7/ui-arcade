@@ -5,7 +5,11 @@ import { cn } from "cn";
 import * as React from "react";
 
 import { hasWebMcp } from "@/lib/slider-3d/agent";
-import { nearestObjective, type WorldState } from "@/lib/slider-3d/world";
+import {
+  nearestObjective,
+  RELICS,
+  type WorldState,
+} from "@/lib/slider-3d/world";
 
 import { Minimap } from "./minimap";
 
@@ -127,7 +131,9 @@ export function LabyrinthPanel({
             {objective.label}
           </p>
           <p className="mt-0.5 font-mono text-[11px] leading-4 text-muted-foreground">
-            {objective.distance.toFixed(1)}m {objective.relativeDirection}
+            {world.collectedRelics.length === RELICS.length
+              ? `${RELICS.length}/${RELICS.length} relics collected`
+              : `${objective.distance.toFixed(1)}m ${objective.relativeDirection}`}
           </p>
           <p className="mt-1.5 font-mono text-[10px] leading-4 text-faint-foreground">
             {centerHint}

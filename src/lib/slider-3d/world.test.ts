@@ -71,7 +71,7 @@ describe("slider-3d world", () => {
     expect(rescuedEdge.player).toEqual(START_POSE);
   });
 
-  test("collects relics on proximity and unlocks exit portal once all four are recovered", () => {
+  test("collects relics on proximity and completes the run once all four are recovered", () => {
     const nearRelic = {
       ...createInitialWorld(),
       player: { x: 12.9, y: 2.5, angle: 0 },
@@ -81,16 +81,19 @@ describe("slider-3d world", () => {
     expect(picked.world.collectedRelics).toContain("emerald-hall");
     expect(picked.escapedNow).toBe(false);
 
-    const readyForExit = {
+    const beforeFinalRelic = {
       ...createInitialWorld(),
-      collectedRelics: RELICS.map((r) => r.id),
-      player: { x: 13.4, y: 1.5, angle: 0 },
+      collectedRelics: RELICS.slice(1).map((r) => r.id),
+      player: { x: 3.0, y: 2.5, angle: 0 },
     };
-    const escaped = movePlayer(readyForExit, 0.3, 0);
-    expect(escaped.escapedNow).toBe(true);
-    expect(escaped.world.hasEscaped).toBe(true);
+    const completed = movePlayer(beforeFinalRelic, 0.4, 0);
+    expect(completed.escapedNow).toBe(true);
+    expect(completed.world.hasEscaped).toBe(true);
+    expect(nearestObjective(completed.world).label).toBe(
+      "All relics recovered",
+    );
 
-    const rotated = turnPlayer(readyForExit, Math.PI);
+    const rotated = turnPlayer(nearRelic, Math.PI);
     expect(nearestObjective(rotated).relativeDirection).toBe("behind you");
   });
 
@@ -106,7 +109,7 @@ describe("slider-3d world", () => {
     expect(restored.world.bentCount).toBe(0);
   });
 
-  test("describes relic pickups and the escape", () => {
+  test("describes relic pickups and run completion", () => {
     const picked = movePlayer(
       { ...createInitialWorld(), player: { x: 12.9, y: 2.5, angle: 0 } },
       0.4,
@@ -124,20 +127,7 @@ describe("slider-3d world", () => {
       0,
     );
     expect(describeMove(lastRelic)).toBe(
-      "Collected North Vault Core (4/4) — Exit portal unlocked!",
-    );
-
-    const escaped = movePlayer(
-      {
-        ...createInitialWorld(),
-        collectedRelics: RELICS.map((relic) => relic.id),
-        player: { x: 13.4, y: 1.5, angle: 0 },
-      },
-      0.3,
-      0,
-    );
-    expect(describeMove(escaped)).toBe(
-      "Labyrinth escaped! All 4 relics recovered.",
+      "Collected North Vault Core (4/4) — all relics recovered!",
     );
     expect(describeMove(movePlayer(createInitialWorld(), 0.1, 0))).toBeNull();
   });

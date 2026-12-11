@@ -42,13 +42,9 @@ function axis(held: Set<string>, positive: string[], negative: string[]) {
 interface UseMovementKeysOptions {
   stageRef: React.RefObject<HTMLElement | null>;
   isSuspended: () => boolean;
-  onMove: (
-    forward: number,
-    strafe: number,
-    turn: number,
-    frameMs: number,
-  ) => void;
+  onMove: (forward: number, strafe: number, turn: number) => void;
   onStop: () => void;
+  onWalkingChange?: (isWalking: boolean) => void;
   onShortcut: (key: ShortcutKey) => void;
 }
 
@@ -57,6 +53,7 @@ export function useMovementKeys({
   isSuspended,
   onMove,
   onStop,
+  onWalkingChange,
   onShortcut,
 }: UseMovementKeysOptions) {
   const keysRef = React.useRef<Set<string>>(new Set());
@@ -64,6 +61,12 @@ export function useMovementKeys({
   const onFrame = React.useEffectEvent((elapsedMs: number) => {
     const held = keysRef.current;
     if (held.size === 0) return;
+    if (isSuspended()) {
+      held.clear();
+      onWalkingChange?.(false);
+      onStop();
+      return;
+    }
     const dt = Math.min(elapsedMs / 1000, MAX_STEP_SECONDS);
     const forward = axis(held, ["w", "arrowup"], ["s", "arrowdown"]);
     const strafe = axis(held, ["d"], ["a"]);
@@ -73,7 +76,6 @@ export function useMovementKeys({
       forward * MOVE_SPEED * dt,
       strafe * STRAFE_SPEED * dt,
       turn * TURN_SPEED * dt,
-      elapsedMs,
     );
   });
 
@@ -96,7 +98,9 @@ export function useMovementKeys({
 
     if (MOVE_KEYS.has(key)) {
       event.preventDefault();
+      const wasIdle = keysRef.current.size === 0;
       keysRef.current.add(key);
+      if (wasIdle) onWalkingChange?.(true);
       return;
     }
     if (event.repeat || !isShortcutKey(key)) return;
@@ -112,7 +116,10 @@ export function useMovementKeys({
     } else if (!held.delete(key)) {
       return;
     }
-    if (hadKeys && held.size === 0) onStop();
+    if (hadKeys && held.size === 0) {
+      onWalkingChange?.(false);
+      onStop();
+    }
   });
 
   React.useEffect(() => {

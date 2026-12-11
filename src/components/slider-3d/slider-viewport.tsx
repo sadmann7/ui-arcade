@@ -35,6 +35,7 @@ const THUMBS = [
 interface SliderViewportProps {
   columns: number;
   showRails: boolean;
+  isRailsFaded: boolean;
   paintRef: React.RefObject<PaintColumns | null>;
   frameColumnsRef: React.RefObject<RayColumn[]>;
   onColumnWarp: (
@@ -43,15 +44,18 @@ interface SliderViewportProps {
     reason: SliderValueChangeReason,
   ) => boolean;
   onColumnCommit: () => void;
+  onPointerHoverChange: (isOver: boolean) => void;
 }
 
 export const SliderViewport = React.memo(function SliderViewport({
   columns,
   showRails,
+  isRailsFaded,
   paintRef,
   frameColumnsRef,
   onColumnWarp,
   onColumnCommit,
+  onPointerHoverChange,
 }: SliderViewportProps) {
   const [controllers] = React.useState<ColumnController[]>(() =>
     Array.from({ length: columns }, () => createSliderController<RangeValue>()),
@@ -105,7 +109,11 @@ export const SliderViewport = React.memo(function SliderViewport({
   }, [columns, controllers, frameColumnsRef, paintRef]);
 
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-control bg-background select-none">
+    <div
+      onPointerEnter={() => onPointerHoverChange(true)}
+      onPointerLeave={() => onPointerHoverChange(false)}
+      className="relative h-full w-full overflow-hidden rounded-control bg-background select-none"
+    >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-1/2"
@@ -126,7 +134,8 @@ export const SliderViewport = React.memo(function SliderViewport({
       <div
         role="group"
         aria-label={`3D raycaster viewport of ${columns} vertical sliders`}
-        className="relative z-10 flex h-full w-full items-stretch"
+        data-rails-faded={showRails && isRailsFaded ? "" : undefined}
+        className="group/viewport relative z-10 flex h-full w-full items-stretch"
       >
         {controllers.map((controller, index) => {
           const colNumber = index + 1;
@@ -161,9 +170,9 @@ export const SliderViewport = React.memo(function SliderViewport({
                 <SliderControl className="relative flex h-full w-full cursor-ns-resize touch-none items-stretch justify-center">
                   <SliderTrack
                     className={cn(
-                      "relative h-full w-full before:pointer-events-none before:absolute before:inset-y-0 before:left-1/2 before:w-px before:-translate-x-1/2",
+                      "relative h-full w-full before:pointer-events-none before:absolute before:inset-y-0 before:left-1/2 before:w-px before:-translate-x-1/2 before:transition-opacity before:duration-150 motion-reduce:before:transition-none",
                       showRails
-                        ? "before:bg-foreground/22"
+                        ? "before:bg-foreground/22 group-data-rails-faded/viewport:before:opacity-40"
                         : "before:bg-foreground/[0.04]",
                     )}
                   >
@@ -182,10 +191,10 @@ export const SliderViewport = React.memo(function SliderViewport({
                         index={thumb.index}
                         aria-label={`Column ${colNumber} ${thumb.name}`}
                         className={cn(
-                          "left-1/2 z-10 -translate-x-1/2 translate-y-1/2 cursor-ns-resize transition-[transform,background-color,height] duration-100 ease-out contain-strict has-focus-visible:z-30 has-focus-visible:bg-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-ring data-dragging:z-30 data-dragging:bg-sky-300",
+                          "left-1/2 z-10 -translate-x-1/2 translate-y-1/2 cursor-ns-resize transition-[transform,background-color,height,opacity] duration-150 ease-out contain-strict has-focus-visible:z-30 has-focus-visible:bg-primary has-focus-visible:opacity-100 has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-ring data-dragging:z-30 data-dragging:bg-sky-300 data-dragging:opacity-100 motion-reduce:transition-none",
                           showRails
                             ? cn(
-                                "size-3 rounded-full border border-background shadow-sm hover:scale-125 data-dragging:scale-135",
+                                "size-2 rounded-full border border-background shadow-sm group-data-rails-faded/viewport:opacity-40 hover:scale-125 data-dragging:scale-135 sm:size-3",
                                 thumb.railClassName,
                               )
                             : cn(
