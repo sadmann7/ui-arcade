@@ -19,6 +19,7 @@ import {
   type ConstellationArenaController,
   WaypointButton,
 } from "./constellation-arena";
+import { HitAnnoyancePopover } from "./hit-annoyance-popover";
 import { PauseOverlay } from "./pause-overlay";
 
 interface ArenaBoardProps {
@@ -26,10 +27,12 @@ interface ArenaBoardProps {
   arenaRef: RefObject<HTMLDivElement | null>;
   arenaController: ConstellationArenaController;
   slotAnchors: VirtualAnchor[];
+  getShipElement: () => HTMLElement | null;
   onNodeFocus: (nodeId: string) => void;
   onLaunchKey: () => void;
   onFireEmp: () => void;
   onResume: () => void;
+  onDismissHitPopup: (popupId: number) => void;
   onBulletElement: (slot: number, el: HTMLDivElement | null) => void;
 }
 
@@ -43,7 +46,7 @@ const HEADING_ROTATION: Record<Direction, string> = {
 };
 
 const NODE_TONE_CLASSES: Record<NodeTone, string> = {
-  ship: "z-20 scale-110 border-ring bg-(--hell-ship-deep) text-ring shadow-[0_0_0_2px_var(--color-ring),0_0_26px_color-mix(in_srgb,var(--color-ring)_75%,transparent)] focus:ring-2 focus:ring-(--hell-sky) focus:ring-offset-2 focus:ring-offset-(--hell-ring-offset) data-invuln:animate-pulse data-invuln:border-(--hell-sky)",
+  ship: "z-20 scale-110 border-ring bg-(--hell-ship-deep) text-ring shadow-[0_0_0_2px_var(--color-ring),0_0_26px_color-mix(in_srgb,var(--color-ring)_75%,transparent)] focus:ring-2 focus:ring-(--hell-sky) focus:ring-offset-2 focus:ring-offset-(--hell-ring-offset) data-invuln:animate-pulse data-invuln:border-(--hell-sky) motion-reduce:data-invuln:animate-none",
   core: "z-15 border-(--hell-core) bg-(--hell-core-deep) text-(--hell-core-soft) shadow-[0_0_20px_color-mix(in_srgb,var(--hell-core)_65%,transparent)] hover:scale-105",
   idle: "border-primary/25 bg-card/85 text-muted-foreground hover:border-primary/70 hover:text-foreground focus:border-ring focus:text-ring",
 };
@@ -67,10 +70,12 @@ export function ArenaBoard({
   arenaRef,
   arenaController,
   slotAnchors,
+  getShipElement,
   onNodeFocus,
   onLaunchKey,
   onFireEmp,
   onResume,
+  onDismissHitPopup,
   onBulletElement,
 }: ArenaBoardProps) {
   const isArenaLocked = ui.status === "paused" || ui.status === "over";
@@ -89,7 +94,7 @@ export function ArenaBoard({
       ref={arenaRef}
       data-status={ui.status}
       data-shaking={ui.isShaking ? "" : undefined}
-      className="silk-stage relative h-[310px] w-full overflow-hidden rounded-stage bg-[radial-gradient(ellipse_at_50%_42%,#241b2e_0%,#141016_48%,var(--color-background)_100%)] data-shaking:translate-x-1 data-shaking:-translate-y-0.5 data-shaking:border-destructive/80 sm:h-[420px]"
+      className="silk-stage relative h-[300px] w-full overflow-hidden rounded-stage bg-[radial-gradient(ellipse_at_50%_42%,#241b2e_0%,#141016_48%,var(--color-background)_100%)] data-shaking:translate-x-1 data-shaking:-translate-y-0.5 data-shaking:border-destructive/80 motion-reduce:data-shaking:translate-x-0 motion-reduce:data-shaking:translate-y-0 sm:h-[390px]"
     >
       <svg
         aria-hidden="true"
@@ -155,7 +160,7 @@ export function ArenaBoard({
         className="pointer-events-none absolute top-2.5 right-3 left-3 z-10 flex items-center justify-between font-mono text-[11px] tracking-[0.08em] text-muted-foreground"
       >
         <span>
-          TOP-LAYER POPOVERS:{" "}
+          ACTIVE POPUPS:{" "}
           <strong className="text-foreground tabular-nums">
             {ui.status === "playing" ? activeBulletsCount : 0}
           </strong>
@@ -287,6 +292,17 @@ export function ArenaBoard({
           );
         })}
       </div>
+
+      {ui.hitPopups.map((popup) => (
+        <HitAnnoyancePopover
+          key={popup.id}
+          popup={popup}
+          isOpen={ui.status === "playing"}
+          arenaRef={arenaRef}
+          getShipElement={getShipElement}
+          onDismiss={onDismissHitPopup}
+        />
+      ))}
     </div>
   );
 }

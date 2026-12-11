@@ -1,13 +1,16 @@
 import { describe, expect, test } from "vitest";
 
+import { pickAnnoyanceForWave } from "./annoyances";
 import {
   bulletCountForWave,
   CORE_SCORE,
   createInitialGame,
   DEFAULT_ARENA_SIZE,
+  dismissHitPopup,
   EMP_CLEAR_SCORE,
   fallbackNodeRect,
   GRAZE_SCORE,
+  HIT_POPUP_DURATION_MS,
   INVULN_DURATION_MS,
   MAX_BULLETS,
   moveShipToNode,
@@ -188,7 +191,14 @@ describe("popover-hell engine", () => {
     const hit1 = stepGame(state, 16, DEFAULT_ARENA_SIZE, shipRect);
     expect(hit1.state.shields).toBe(2);
     expect(hit1.state.invulnMs).toBe(INVULN_DURATION_MS);
-    expect(hit1.events).toContainEqual({ type: "hit", shields: 2 });
+    expect(hit1.state.hitPopups).toHaveLength(1);
+    expect(hit1.state.hitPopups[0]?.annoyance).toBe(collidingBullet.annoyance);
+    expect(hit1.state.hitPopups[0]?.ttlMs).toBe(HIT_POPUP_DURATION_MS);
+    expect(hit1.events).toContainEqual({
+      type: "hit",
+      shields: 2,
+      annoyance: collidingBullet.annoyance,
+    });
 
     const duringInvuln = stepGame(
       {
@@ -218,6 +228,7 @@ describe("popover-hell engine", () => {
     );
     expect(lethal.state.shields).toBe(0);
     expect(lethal.state.status).toBe("over");
+    expect(lethal.state.hitPopups).toHaveLength(0);
     expect(lethal.state.bullets.every((bullet) => !bullet.isActive)).toBe(true);
     expect(lethal.events.some((event) => event.type === "gameover")).toBe(true);
   });
@@ -408,5 +419,67 @@ describe("popover-hell engine", () => {
       wave: 2,
       didWaveAdvance: true,
     });
+  });
+
+  test("varies annoyance bullet archetypes across waves", () => {
+    const wave1 = new Set(
+      Array.from({ length: 6 }, (_, slot) => pickAnnoyanceForWave(slot, 1)),
+    );
+    const wave2 = new Set(
+      Array.from({ length: 8 }, (_, slot) => pickAnnoyanceForWave(slot, 2)),
+    );
+
+    expect(wave1).toEqual(
+      new Set(["tooltip", "newsletter", "rate", "cookie", "confirm"]),
+    );
+    expect(wave1.has("update")).toBe(false);
+    expect(wave2.has("update")).toBe(true);
+
+    const run = startRun(42, DEFAULT_ARENA_SIZE);
+    const sweeper = run.bullets.find((bullet) => bullet.kind === "sweeper");
+    expect(sweeper?.width).toBe(78);
+    expect(sweeper?.height).toBe(22);
+  });
+
+  test("expires hit annoyance popups after 2 seconds and supports manual dismissal", () => {
+    const base = startRun(19, DEFAULT_ARENA_SIZE);
+    const firstBullet = base.bullets[0];
+    if (!firstBullet) throw new Error("Missing slot 0 bullet.");
+    const shipRect = fallbackNodeRect(base.shipNodeId, DEFAULT_ARENA_SIZE);
+    const shipCx = shipRect.left + shipRect.width / 2;
+    const shipCy = shipRect.top + shipRect.height / 2;
+    const state = {
+      ...base,
+      bullets: base.bullets.map((bullet, idx) =>
+        idx === 0
+          ? {
+              ...firstBullet,
+              isActive: true,
+              x: shipCx,
+              y: shipCy,
+              vx: 0,
+              vy: 0,
+            }
+          : { ...bullet, isActive: false, respawnDelayMs: 5000 },
+      ),
+    };
+
+    const hit = stepGame(state, 16, DEFAULT_ARENA_SIZE, shipRect);
+    const popup = hit.state.hitPopups[0];
+    expect(popup).toBeDefined();
+    if (!popup) return;
+
+    const dismissed = dismissHitPopup(hit.state, popup.id);
+    expect(dismissed.hitPopups).toHaveLength(0);
+
+    let ticking = hit.state;
+    for (
+      let elapsed = 0;
+      elapsed < HIT_POPUP_DURATION_MS + 100;
+      elapsed += 50
+    ) {
+      ticking = stepGame(ticking, 50, DEFAULT_ARENA_SIZE, shipRect).state;
+    }
+    expect(ticking.hitPopups).toHaveLength(0);
   });
 });

@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from "@ui-sdk/react/collapsible";
 import Link from "next/link";
 import * as React from "react";
 
@@ -41,8 +46,8 @@ export function PopoverHell({ seed, initialState }: PopoverHellProps) {
         Skip arena to controls
       </a>
 
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-3.5 px-4 py-4 sm:gap-4 sm:px-6 sm:py-5">
-        <header className="flex flex-col gap-1.5">
+      <main className="mx-auto flex w-full max-w-5xl flex-col gap-2.5 px-4 py-3 sm:gap-3 sm:px-6 sm:py-4">
+        <header className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
               href="/"
@@ -51,27 +56,57 @@ export function PopoverHell({ seed, initialState }: PopoverHellProps) {
               <span aria-hidden="true">←</span> Back to gallery
             </Link>
             <p className="font-mono text-xs leading-4 tracking-[0.12em] text-primary uppercase">
-              spatialMove() · Top-Layer Popovers · Modal AlertDialog
+              Keyboard bullet hell · Focus is your ship
             </p>
           </div>
-          <h1 className="font-display text-3xl leading-tight tracking-[-0.04em] sm:text-4xl">
-            Popover Bullet Hell
-          </h1>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h1 className="font-display text-3xl leading-tight tracking-[-0.04em] sm:text-4xl">
+              Popover Bullet Hell
+            </h1>
+          </div>
           <p className="max-w-[74ch] font-ui text-sm leading-5 text-pretty text-secondary-foreground">
-            Your ship is real browser focus (
-            <code className="font-mono text-xs text-ring">
-              document.activeElement
-            </code>
-            ), teleporting across 30 constellation nodes via{" "}
-            <code className="font-mono text-xs text-ring">spatialMove()</code>.
-            Every projectile is a live top-layer{" "}
-            <code className="font-mono text-xs text-ring">{"<Popover>"}</code>{" "}
-            riding a moving anchor. Zero shields opens a modal{" "}
-            <code className="font-mono text-xs text-ring">
-              {"<AlertDialog>"}
-            </code>{" "}
-            that traps focus.
+            Dodge the popups. Your ship is the focused element. Grab green cores
+            to charge your EMP while cookie banners, newsletter toasts, and
+            rating prompts swarm the screen.
           </p>
+
+          <Collapsible aria-label="How it works">
+            <CollapsibleTrigger className="group/disclosure inline-flex cursor-pointer items-center gap-1.5 font-mono text-xs leading-4 text-muted-foreground hover:text-foreground">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 16 16"
+                className="size-3.5 transition-transform duration-150 group-data-open/disclosure:rotate-90 motion-reduce:transition-none"
+              >
+                <path
+                  d="M6 4l4 4-4 4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="square"
+                />
+              </svg>
+              How it works
+            </CollapsibleTrigger>
+            <CollapsiblePanel className="mt-2 max-w-[74ch] rounded-card border border-border bg-card/80 px-3.5 py-2.5 font-ui text-xs leading-5 text-secondary-foreground">
+              Your ship is real browser focus (
+              <code className="font-mono text-[11px] text-ring">
+                document.activeElement
+              </code>
+              ) jumping across 30 roving-focus nodes via{" "}
+              <code className="font-mono text-[11px] text-ring">
+                spatialMove()
+              </code>
+              . Every flying annoyance and hit popup is a live top-layer{" "}
+              <code className="font-mono text-[11px] text-ring">
+                {"<Popover>"}
+              </code>{" "}
+              riding a moving anchor. Zero shields opens a modal{" "}
+              <code className="font-mono text-[11px] text-ring">
+                {"<AlertDialog>"}
+              </code>{" "}
+              that traps focus.
+            </CollapsiblePanel>
+          </Collapsible>
         </header>
 
         <FlightTelemetry
@@ -87,9 +122,7 @@ export function PopoverHell({ seed, initialState }: PopoverHellProps) {
         >
           Ship locked on{" "}
           <strong className="font-mono text-ring">Node {ui.shipNodeId}</strong>.
-          Dodge top-layer{" "}
-          <strong className="text-foreground">{"<Popover>"}</strong> projectiles
-          &amp; grab green Energy Cores.
+          Dodge the incoming popups and grab green cores.
         </p>
 
         <ArenaBoard
@@ -97,10 +130,12 @@ export function PopoverHell({ seed, initialState }: PopoverHellProps) {
           arenaRef={game.arenaElRef}
           arenaController={game.arenaController}
           slotAnchors={game.slotAnchors}
+          getShipElement={game.getShipElement}
           onNodeFocus={game.onNodeFocus}
           onLaunchKey={game.onLaunchKey}
           onFireEmp={game.fireEmp}
           onResume={game.resume}
+          onDismissHitPopup={game.onDismissHitPopup}
           onBulletElement={game.onBulletElement}
         />
 
@@ -120,7 +155,7 @@ export function PopoverHell({ seed, initialState }: PopoverHellProps) {
             <span className="inline-flex items-center gap-1.5">
               <kbd className="silk-keycap">↑↓←→</kbd>
               <kbd className="silk-keycap">WASD</kbd>
-              <span>spatialMove() jump</span>
+              <span>Move ship</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <kbd className="silk-keycap">Space</kbd>

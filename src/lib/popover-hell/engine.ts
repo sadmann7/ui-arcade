@@ -1,3 +1,7 @@
+import { type AnnoyanceKind, pickAnnoyanceForWave } from "./annoyances";
+
+export type { AnnoyanceKind } from "./annoyances";
+
 export type Direction = "up" | "down" | "left" | "right";
 
 export type BulletKind = "plasma" | "ricochet" | "sweeper";
@@ -40,6 +44,7 @@ export interface Bullet {
   id: number;
   isActive: boolean;
   kind: BulletKind;
+  annoyance: AnnoyanceKind;
   x: number;
   y: number;
   vx: number;
@@ -53,6 +58,15 @@ export interface Bullet {
   flipFlashMs: number;
   grazeCooldownMs: number;
   respawnDelayMs: number;
+}
+
+export interface HitAnnoyance {
+  id: number;
+  annoyance: AnnoyanceKind;
+  x: number;
+  y: number;
+  ttlMs: number;
+  maxTtlMs: number;
 }
 
 export interface SparkEffect {
@@ -93,7 +107,7 @@ export type GameEvent =
   | { type: "wave"; wave: number }
   | { type: "graze"; x: number; y: number }
   | { type: "ricochet"; slot: number; side: PopoverSide }
-  | { type: "hit"; shields: number }
+  | { type: "hit"; shields: number; annoyance: AnnoyanceKind }
   | { type: "emp"; cleared: number; bonus: number }
   | { type: "gameover"; score: number; wave: number; cores: number };
 
@@ -118,6 +132,7 @@ export interface GameState {
   empCharge: number;
   elapsedMs: number;
   bullets: Bullet[];
+  hitPopups: HitAnnoyance[];
   sparks: SparkEffect[];
   empRing: EmpRing | null;
 }
@@ -125,6 +140,7 @@ export interface GameState {
 export const MAX_BULLETS = 12;
 const STARTING_SHIELDS = 3;
 export const INVULN_DURATION_MS = 1100;
+export const HIT_POPUP_DURATION_MS = 2000;
 export const SHIP_HIT_RADIUS = 13;
 const GRAZE_MARGIN = 26;
 export const CORE_SCORE = 150;
@@ -251,15 +267,13 @@ function chooseCoreNode(
   return { nodeId: chosen?.id ?? "A6", rngState: nextRng };
 }
 
-function bulletDimensions(
-  kind: BulletKind,
-  horizontalSweeper: boolean,
-): { width: number; height: number } {
+function bulletDimensions(kind: BulletKind): {
+  width: number;
+  height: number;
+} {
   if (kind === "plasma") return { width: 32, height: 32 };
   if (kind === "ricochet") return { width: 38, height: 28 };
-  return horizontalSweeper
-    ? { width: 78, height: 22 }
-    : { width: 22, height: 78 };
+  return { width: 78, height: 22 };
 }
 
 function pickBulletKind(slot: number, wave: number): BulletKind {
@@ -269,11 +283,13 @@ function pickBulletKind(slot: number, wave: number): BulletKind {
 }
 
 function createInactiveBullet(slot: number): Bullet {
+  const annoyance = pickAnnoyanceForWave(slot, 1);
   return {
     slot,
     id: slot + 1,
     isActive: false,
     kind: pickBulletKind(slot, 1),
+    annoyance,
     x: 40,
     y: 40,
     vx: 0,
@@ -300,6 +316,7 @@ function spawnBulletInSlot(
 ): { bullet: Bullet; rngState: number } {
   let rng = rngState;
   const kind = pickBulletKind(slot, wave);
+  const annoyance = pickAnnoyanceForWave(slot, wave);
   const [rEdge, r1] = nextRandom(rng);
   rng = r1;
   const [rPos, r2] = nextRandom(rng);
@@ -310,8 +327,7 @@ function spawnBulletInSlot(
   rng = r4;
 
   const edge = Math.floor(rEdge * 4);
-  const isHorizontalSweeper = edge === 0 || edge === 2;
-  const { width, height } = bulletDimensions(kind, isHorizontalSweeper);
+  const { width, height } = bulletDimensions(kind);
   const padX = Math.max(24, width / 2 + 8);
   const padY = Math.max(24, height / 2 + 8);
   const spanX = Math.max(40, arena.width - padX * 2);
@@ -367,6 +383,7 @@ function spawnBulletInSlot(
       id,
       isActive: true,
       kind,
+      annoyance,
       x,
       y,
       vx: Math.cos(angle) * speed,
@@ -428,6 +445,7 @@ export function createInitialGame(
     empCharge: 0,
     elapsedMs: 0,
     bullets,
+    hitPopups: [],
     sparks: [],
     empRing: null,
   };
@@ -643,6 +661,15 @@ export function triggerEmpPulse(
   };
 }
 
+export function dismissHitPopup(state: GameState, popupId: number): GameState {
+  const nextPopups = state.hitPopups.filter((popup) => popup.id !== popupId);
+  if (nextPopups.length === state.hitPopups.length) return state;
+  return {
+    ...state,
+    hitPopups: nextPopups,
+  };
+}
+
 export function stepGame(
   state: GameState,
   dtMs: number,
@@ -670,6 +697,10 @@ export function stepGame(
   const sparks = state.sparks
     .map((spark) => ({ ...spark, ttlMs: spark.ttlMs - dt }))
     .filter((spark) => spark.ttlMs > 0);
+
+  const hitPopups = state.hitPopups
+    .map((popup) => ({ ...popup, ttlMs: popup.ttlMs - dt }))
+    .filter((popup) => popup.ttlMs > 0);
 
   const empRing =
     state.empRing && state.empRing.ttlMs - dt > 0
@@ -788,7 +819,22 @@ export function stepGame(
         ttlMs: 750,
         maxTtlMs: 750,
       });
-      events.push({ type: "hit", shields });
+      if (shields > 0) {
+        const marginX = Math.min(130, arena.width / 2);
+        const marginY = Math.min(84, arena.height / 2);
+        hitPopups.push({
+          id: nextId++,
+          annoyance: bullet.annoyance,
+          x: Math.max(marginX, Math.min(arena.width - marginX, shipArenaPos.x)),
+          y: Math.max(
+            marginY,
+            Math.min(arena.height - marginY, shipArenaPos.y),
+          ),
+          ttlMs: HIT_POPUP_DURATION_MS,
+          maxTtlMs: HIT_POPUP_DURATION_MS,
+        });
+      }
+      events.push({ type: "hit", shields, annoyance: bullet.annoyance });
       return {
         ...bullet,
         isActive: false,
@@ -856,6 +902,7 @@ export function stepGame(
         empCharge,
         elapsedMs,
         bullets: bullets.map((bullet) => ({ ...bullet, isActive: false })),
+        hitPopups: [],
         sparks: sparks.slice(-10),
         empRing: null,
       },
@@ -877,6 +924,7 @@ export function stepGame(
       empCharge,
       elapsedMs,
       bullets,
+      hitPopups: hitPopups.slice(-3),
       sparks: sparks.slice(-10),
       empRing,
     },
