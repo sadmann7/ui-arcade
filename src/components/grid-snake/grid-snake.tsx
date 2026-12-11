@@ -26,6 +26,7 @@ import {
   createSnake,
   type Snake,
 } from "@/lib/grid-snake/snake";
+import { createSound } from "@/lib/grid-snake/sound";
 import { angleOf, type Direction } from "@/lib/grid-snake/steering";
 
 import { createSnakeBoardController, directionOf } from "./snake-board";
@@ -39,6 +40,8 @@ type Status = "attract" | "playing" | "paused" | "over";
 
 const HEADER = 24;
 const TOGGLES = new Set(["Enter", " ", "p", "P"]);
+// A touch only counts as a gesture that may start audio once it ends.
+const UNLOCKS = ["keydown", "pointerdown", "pointerup", "touchend"] as const;
 const SCOPE = "[data-grid-snake-field]";
 const css = painterCss(SCOPE);
 
@@ -61,7 +64,15 @@ export function GridSnake({ seed }: GridSnakeProps) {
     bestScore.getServer,
   );
   const [board] = React.useState(createSnakeBoardController);
+  const [sound] = React.useState(createSound);
+  const isMuted = React.useSyncExternalStore(
+    sound.subscribe,
+    sound.isMuted,
+    () => false,
+  );
   const isReducedMotion = useReducedMotion();
+  const isReducedMotionRef = React.useRef(isReducedMotion);
+  const clickedRef = React.useRef<Cell | null>(null);
   const areaRef = React.useRef<HTMLDivElement>(null);
   const fieldRef = React.useRef<HTMLDivElement>(null);
   const nameRef = React.useRef<HTMLSpanElement>(null);
@@ -89,6 +100,18 @@ export function GridSnake({ seed }: GridSnakeProps) {
     prepareAnnouncements(document);
   }, []);
 
+  React.useEffect(() => {
+    for (const type of UNLOCKS) {
+      document.addEventListener(type, sound.unlock, true);
+    }
+    return () => {
+      for (const type of UNLOCKS) {
+        document.removeEventListener(type, sound.unlock, true);
+      }
+      sound.close();
+    };
+  }, [sound]);
+
   const setStatus = React.useCallback((next: Status) => {
     statusRef.current = next;
     setShownStatus(next);
@@ -97,6 +120,16 @@ export function GridSnake({ seed }: GridSnakeProps) {
   const onHead = React.useCallback(
     (cell: Cell) => {
       board.moveHead(cell);
+      const last = clickedRef.current;
+      clickedRef.current = cell;
+      const isNewCell = last?.row !== cell.row || last.col !== cell.col;
+      if (
+        isNewCell &&
+        statusRef.current === "playing" &&
+        !isReducedMotionRef.current
+      ) {
+        sound.play("move");
+      }
       if (nameRef.current) nameRef.current.textContent = cellName(cell);
       for (const el of [stageRef.current, columnMarkRef.current]) {
         el?.style.setProperty("--col", String(cell.col));
@@ -105,7 +138,7 @@ export function GridSnake({ seed }: GridSnakeProps) {
         el?.style.setProperty("--row", String(cell.row));
       }
     },
-    [board],
+    [board, sound],
   );
 
   React.useEffect(
@@ -120,6 +153,7 @@ export function GridSnake({ seed }: GridSnakeProps) {
     const container = fieldRef.current;
     const canvas = glowRef.current;
     if (!container || !canvas || columns === 0 || rows === 0) return;
+    isReducedMotionRef.current = isReducedMotion;
     let snake = snakeRef.current;
     if (snake) {
       snake.resize(columns, rows);
@@ -168,11 +202,13 @@ export function GridSnake({ seed }: GridSnakeProps) {
         if (event === "eat") {
           const next = snake.score();
           setScore(next);
+          sound.play("eat", next);
           announce(
             `Ate one. Score ${next}. Food at ${cellName(snake.food())}.`,
           );
           return;
         }
+        sound.play("crash");
         bestScore.record(snake.score());
         setStatus("over");
         announce(`Game over. ${snake.score()} eaten.`);
@@ -188,6 +224,7 @@ export function GridSnake({ seed }: GridSnakeProps) {
     onHead,
     bestScore,
     setStatus,
+    sound,
   ]);
 
   React.useEffect(() => {
@@ -376,6 +413,34 @@ export function GridSnake({ seed }: GridSnakeProps) {
             </dd>
           </div>
         </dl>
+        <Button
+          aria-label="Sound"
+          aria-pressed={!isMuted}
+          onPointerDown={(event) => event.preventDefault()}
+          onClick={() => sound.setMuted(!isMuted)}
+          className="inline-flex size-7 shrink-0 items-center justify-center rounded-[3px] border border-[#22304a] text-[#e6edf7] hover:border-[#3ddc97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffb547] aria-[pressed=false]:text-[#5d6f8e]"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4">
+            <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
+            {isMuted ? (
+              <path
+                d="M17 9l5 6M22 9l-5 6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            ) : (
+              <path
+                d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            )}
+          </svg>
+        </Button>
       </header>
       <div
         aria-hidden="true"
