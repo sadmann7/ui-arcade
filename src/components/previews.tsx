@@ -41,7 +41,7 @@ const gridSnakeBody: [number, number, string][] = [
 export const previews: Record<string, Preview> = {
   "containment-breach": {
     surface: red,
-    behavior: "Agent bridge · Switch · OTP",
+    behavior: "Switch · Slider · Agent bridge · OTP",
     art: (
       <svg viewBox="0 0 104 80">
         <rect x="6" y="8" width="92" height="10" fill={ink} />
@@ -74,7 +74,7 @@ export const previews: Record<string, Preview> = {
   computer: {
     surface: ink,
     isOutlined: true,
-    behavior: "Toolbar · Live region",
+    behavior: "Node editor · Toolbar · Live region",
     art: (
       <svg viewBox="0 0 104 80">
         <g fill="none" strokeWidth="2">
@@ -250,7 +250,7 @@ export const previews: Record<string, Preview> = {
   },
   "infinite-combobox": {
     surface: amber,
-    behavior: "Nested comboboxes · Escape",
+    behavior: "Combobox · Nested · Escape",
     art: (
       <svg viewBox="0 0 104 84">
         {[
@@ -284,7 +284,7 @@ export const previews: Record<string, Preview> = {
   },
   "slider-3d": {
     surface: amber,
-    behavior: "Vertical Sliders · Raycaster",
+    behavior: "Slider · Raycaster",
     art: (
       <svg viewBox="0 0 104 80">
         {[
@@ -336,7 +336,7 @@ export const previews: Record<string, Preview> = {
   "popover-hell": {
     surface: "#16111e",
     isOutlined: true,
-    behavior: "spatialMove · Popover · AlertDialog",
+    behavior: "Popover · spatialMove · AlertDialog",
     art: (
       <svg viewBox="0 0 104 80">
         <g stroke="#c9a96a" strokeOpacity="0.3" strokeWidth="1">
@@ -374,7 +374,7 @@ export const previews: Record<string, Preview> = {
   },
   "menu-tetris": {
     surface: pink,
-    behavior: "Roving focus · Arrow keys",
+    behavior: "Menubar · Toolbar · Roving focus",
     art: (
       <svg viewBox="0 0 104 80">
         <g fill={ink}>
