@@ -6,12 +6,6 @@ export interface Experiment {
 
 export const experiments: Experiment[] = [
   {
-    slug: "computer",
-    title: "Computer",
-    description:
-      "A computer built from NAND gates, wired up in the browser: a 4-bit adder, a clock and register, a CPU, then a RISC-V core that runs Doom.",
-  },
-  {
     slug: "containment-breach",
     title: "Containment Breach",
     description:
@@ -34,12 +28,6 @@ export const experiments: Experiment[] = [
     title: "Grid Snake",
     description:
       "Snake swims through a spreadsheet. Every cell it covers turns into a glowing character, so the body reads as a heat map.",
-  },
-  {
-    slug: "infinite-combobox",
-    title: "Infinite combobox",
-    description:
-      "Every option opens another combobox, 400 layers deep. Escape climbs back up one at a time.",
   },
   {
     slug: "menu-tetris",

@@ -50,6 +50,9 @@ const nextConfig: NextConfig = {
   redirects: async () => [
     { source: "/doom-pixels", destination: "/doom-grid", permanent: true },
     { source: "/calendar-snake", destination: "/grid-snake", permanent: true },
+    { source: "/computer", destination: "/", permanent: true },
+    { source: "/computer/:path*", destination: "/", permanent: true },
+    { source: "/infinite-combobox", destination: "/", permanent: true },
     { source: "/agent-advance", destination: "/", permanent: true },
     { source: "/chiptune-daw", destination: "/", permanent: true },
     { source: "/linux-grid", destination: "/", permanent: true },

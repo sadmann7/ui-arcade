@@ -71,40 +71,6 @@ export const previews: Record<string, Preview> = {
       </svg>
     ),
   },
-  computer: {
-    surface: ink,
-    isOutlined: true,
-    behavior: "Node editor · Toolbar · Live region",
-    art: (
-      <svg viewBox="0 0 104 80">
-        <g fill="none" strokeWidth="2">
-          <path d="M18 24H40" stroke={amber} />
-          <path d="M18 56H40" stroke={amber} strokeOpacity="0.35" />
-          <path d="M72 40H88" stroke={amber} />
-        </g>
-        <rect x="6" y="18" width="12" height="12" fill={amber} />
-        <rect
-          x="7"
-          y="51"
-          width="10"
-          height="10"
-          fill="none"
-          stroke={amber}
-          strokeWidth="2"
-        />
-        <path d="M40 16H54A24 24 0 0 1 54 64H40Z" fill={amber} />
-        <circle
-          cx="72"
-          cy="40"
-          r="5"
-          fill={ink}
-          stroke={amber}
-          strokeWidth="2"
-        />
-        <circle cx="94" cy="40" r="7" fill={amber} />
-      </svg>
-    ),
-  },
   "doom-grid": {
     surface: ink,
     isOutlined: true,
@@ -245,40 +211,6 @@ export const previews: Record<string, Preview> = {
           strokeWidth="2"
         />
         <rect x="69" y="63" width="8" height="8" fill={amber} />
-      </svg>
-    ),
-  },
-  "infinite-combobox": {
-    surface: amber,
-    behavior: "Combobox · Nested · Escape",
-    art: (
-      <svg viewBox="0 0 104 84">
-        {[
-          [4, 4, 64, 24],
-          [16, 20, 64, 30],
-          [28, 36, 64, 20],
-          [40, 52, 60, 26],
-        ].map(([x = 0, y = 0, width = 0, bar = 0]) => (
-          <g key={y}>
-            <rect
-              x={x}
-              y={y}
-              width={width}
-              height="16"
-              fill={amber}
-              stroke={ink}
-              strokeWidth="2"
-            />
-            <rect x={x + 6} y={y + 6} width={bar} height="4" fill={ink} />
-            <polygon
-              points={`${x + width - 12},${y + 6} ${x + width - 4},${y + 6} ${x + width - 8},${y + 11}`}
-              fill={ink}
-            />
-          </g>
-        ))}
-        <rect x="52" y="72" width="4" height="4" fill={ink} />
-        <rect x="60" y="72" width="4" height="4" fill={ink} />
-        <rect x="68" y="72" width="4" height="4" fill={ink} />
       </svg>
     ),
   },
