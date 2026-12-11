@@ -8,9 +8,9 @@ import {
   MeterValue,
 } from "@ui-sdk/react/meter";
 
-import type { UiSnapshot } from "@/hooks/popover-hell/use-popover-hell-game";
+import type { UiSnapshot } from "@/hooks/popup-hell/use-popup-hell-game";
 
-import { CORES_PER_WAVE } from "@/lib/popover-hell/engine";
+import { CORES_PER_WAVE } from "@/lib/popup-hell/engine";
 
 interface FlightTelemetryProps {
   ui: UiSnapshot;

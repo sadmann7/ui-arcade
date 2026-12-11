@@ -5,9 +5,9 @@ import type { VirtualAnchor } from "@ui-sdk/core";
 import { Popover, PopoverArrow, PopoverContent } from "@ui-sdk/react/popover";
 import { cn } from "cn";
 
-import type { BulletKind, PopoverSide } from "@/lib/popover-hell/engine";
+import type { BulletKind, PopoverSide } from "@/lib/popup-hell/engine";
 
-import { type AnnoyanceKind, ANNOYANCES } from "@/lib/popover-hell/annoyances";
+import { type AnnoyanceKind, ANNOYANCES } from "@/lib/popup-hell/annoyances";
 
 export interface BulletPopoverView {
   slot: number;

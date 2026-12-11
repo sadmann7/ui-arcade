@@ -6,8 +6,8 @@ import { Button } from "@ui-sdk/react/button";
 import { Toggle } from "@ui-sdk/react/toggle";
 import { Toolbar, ToolbarButton } from "@ui-sdk/react/toolbar";
 
-import type { UiSnapshot } from "@/hooks/popover-hell/use-popover-hell-game";
-import type { Direction } from "@/lib/popover-hell/engine";
+import type { UiSnapshot } from "@/hooks/popup-hell/use-popup-hell-game";
+import type { Direction } from "@/lib/popup-hell/engine";
 
 interface ArenaControlsProps {
   ui: UiSnapshot;

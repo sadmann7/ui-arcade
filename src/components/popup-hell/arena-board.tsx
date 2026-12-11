@@ -3,7 +3,7 @@
 import type { VirtualAnchor } from "@ui-sdk/core";
 import type { RefObject } from "react";
 
-import type { UiSnapshot } from "@/hooks/popover-hell/use-popover-hell-game";
+import type { UiSnapshot } from "@/hooks/popup-hell/use-popup-hell-game";
 
 import {
   type Direction,
@@ -11,7 +11,7 @@ import {
   type SparkEffect,
   WAYPOINT_EDGES,
   WAYPOINTS,
-} from "@/lib/popover-hell/engine";
+} from "@/lib/popup-hell/engine";
 
 import { BulletPopover } from "./bullet-popover";
 import {

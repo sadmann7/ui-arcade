@@ -8,17 +8,17 @@ import {
 import Link from "next/link";
 import * as React from "react";
 
-import type { GameState } from "@/lib/popover-hell/engine";
+import type { GameState } from "@/lib/popup-hell/engine";
 
-import { usePopoverHellGame } from "@/hooks/popover-hell/use-popover-hell-game";
-import { hasWebMcp } from "@/lib/popover-hell/agent";
+import { usePopupHellGame } from "@/hooks/popup-hell/use-popup-hell-game";
+import { hasWebMcp } from "@/lib/popup-hell/agent";
 
 import { ArenaBoard } from "./arena-board";
 import { ArenaControls } from "./arena-controls";
 import { FlightTelemetry } from "./flight-telemetry";
 import { GameOverDialog } from "./game-over-dialog";
 
-interface PopoverHellProps {
+interface PopupHellProps {
   seed?: number;
   initialState?: GameState;
 }
@@ -27,8 +27,8 @@ function subscribeToNothing() {
   return () => {};
 }
 
-export function PopoverHell({ seed, initialState }: PopoverHellProps) {
-  const game = usePopoverHellGame({ seed, initialState });
+export function PopupHell({ seed, initialState }: PopupHellProps) {
+  const game = usePopupHellGame({ seed, initialState });
   const isWebMcpReady = React.useSyncExternalStore(
     subscribeToNothing,
     hasWebMcp,
@@ -56,12 +56,12 @@ export function PopoverHell({ seed, initialState }: PopoverHellProps) {
               <span aria-hidden="true">←</span> Back to gallery
             </Link>
             <p className="font-mono text-xs leading-4 tracking-[0.12em] text-primary uppercase">
-              Keyboard bullet hell · Focus is your ship
+              Popup bullet hell · Focus is your ship
             </p>
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <h1 className="font-display text-3xl leading-tight tracking-[-0.04em] sm:text-4xl">
-              Popover Bullet Hell
+              Popup Hell
             </h1>
           </div>
           <p className="max-w-[74ch] font-ui text-sm leading-5 text-pretty text-secondary-foreground">
@@ -168,8 +168,8 @@ export function PopoverHell({ seed, initialState }: PopoverHellProps) {
           </div>
           <p className="font-mono text-[11px] text-faint-foreground">
             {isWebMcpReady
-              ? "WebMCP & window.popoverHellAgent ready"
-              : "window.popoverHellAgent ready"}
+              ? "WebMCP & window.popupHellAgent ready"
+              : "window.popupHellAgent ready"}
           </p>
         </footer>
       </main>

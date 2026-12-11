@@ -9,12 +9,12 @@ import {
 import * as React from "react";
 import { flushSync } from "react-dom";
 
-import type { BulletPopoverView } from "@/components/popover-hell/bullet-popover";
-import type { ConstellationArenaController } from "@/components/popover-hell/constellation-arena";
+import type { BulletPopoverView } from "@/components/popup-hell/bullet-popover";
+import type { ConstellationArenaController } from "@/components/popup-hell/constellation-arena";
 
-import { registerPopoverHellWebMcp } from "@/lib/popover-hell/agent";
-import { ANNOYANCES } from "@/lib/popover-hell/annoyances";
-import { type AudioEngine, createAudioEngine } from "@/lib/popover-hell/audio";
+import { registerPopupHellWebMcp } from "@/lib/popup-hell/agent";
+import { ANNOYANCES } from "@/lib/popup-hell/annoyances";
+import { type AudioEngine, createAudioEngine } from "@/lib/popup-hell/audio";
 import {
   type ArenaSize,
   createBestScore,
@@ -32,9 +32,9 @@ import {
   startRun,
   stepGame,
   triggerEmpPulse,
-} from "@/lib/popover-hell/engine";
+} from "@/lib/popup-hell/engine";
 
-interface UsePopoverHellGameOptions {
+interface UsePopupHellGameOptions {
   seed?: number;
   initialState?: GameState;
 }
@@ -137,10 +137,10 @@ function isFocusInsideHitPopup(popupIds: number[]) {
   );
 }
 
-export function usePopoverHellGame({
+export function usePopupHellGame({
   seed,
   initialState,
-}: UsePopoverHellGameOptions) {
+}: UsePopupHellGameOptions) {
   const [arenaController] = React.useState(() =>
     createController<ConstellationArenaController>(),
   );
@@ -414,7 +414,7 @@ export function usePopoverHellGame({
     prepareAnnouncements(document);
     const engine = createAudioEngine();
     audioRef.current = engine;
-    const unregisterAgent = registerPopoverHellWebMcp();
+    const unregisterAgent = registerPopupHellWebMcp();
     function handleKeyDown(event: KeyboardEvent) {
       onWindowKeyDown(event);
     }

@@ -25,7 +25,7 @@ import {
   WAYPOINTS,
 } from "./engine";
 
-describe("popover-hell engine", () => {
+describe("popup-hell engine", () => {
   test("defines 30 staggered constellation waypoints with neighbor edges", () => {
     expect(WAYPOINTS).toHaveLength(30);
     expect(new Set(WAYPOINTS.map((node) => node.id)).size).toBe(30);
