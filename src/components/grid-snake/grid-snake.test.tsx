@@ -1,5 +1,11 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createAgent } from "@ui-sdk/react/agent";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
@@ -114,6 +120,32 @@ it("pauses when focus leaves the board", async () => {
   await user.keyboard("{ArrowUp}");
   await user.tab({ shift: true });
   expect(screen.getByRole("button", { name: "Resume" })).not.toBeNull();
+});
+
+it("steers from a drag without letting the press take focus off the head", async () => {
+  const user = userEvent.setup();
+  render(<GridSnake seed={1} />);
+  const stage = field().parentElement;
+  if (!stage) throw new Error("No stage");
+  stage.setPointerCapture = () => {};
+  const drag = (x: number, y: number) => {
+    const isDefault = fireEvent.pointerDown(stage, {
+      button: 0,
+      pointerId: 1,
+      clientX: x,
+      clientY: y,
+    });
+    fireEvent.pointerMove(stage, { pointerId: 1, clientX: x + 40, clientY: y });
+    fireEvent.pointerUp(stage, { pointerId: 1 });
+    return isDefault;
+  };
+  expect(drag(100, 100)).toBe(false);
+  expect(said.at(-1)).toMatch(/^Playing/);
+  expect(document.activeElement).toBe(head());
+  expect(drag(200, 100)).toBe(false);
+  expect(document.activeElement).toBe(head());
+  await user.keyboard("{ArrowUp}");
+  expect(screen.queryByRole("button", { name: "Resume" })).toBeNull();
 });
 
 it("shows the best score kept from an earlier visit", () => {

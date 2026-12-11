@@ -153,6 +153,16 @@ export function GridSnake({ seed }: GridSnakeProps) {
         glow: createGlowPainter(canvas, columns, rows),
       };
       surfaceRef.current = surface;
+      if (!isRunning) {
+        const frame = surface.field.compute({
+          body: snake.body(),
+          food: snake.status() === "over" ? null : snake.food(),
+          time: snake.time(),
+          hasSparks: false,
+        });
+        surface.painter.paint(frame);
+        surface.glow.paint(frame.glow);
+      }
     }
     if (!isRunning) return;
     return runLoop({
@@ -283,6 +293,8 @@ export function GridSnake({ seed }: GridSnakeProps) {
 
   function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return;
+    event.preventDefault();
+    if (statusRef.current === "playing") board.focusHead();
     dragRef.current = {
       id: event.pointerId,
       x: event.clientX,
