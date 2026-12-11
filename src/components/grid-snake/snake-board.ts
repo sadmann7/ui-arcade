@@ -5,7 +5,7 @@ import {
   selects,
 } from "@ui-sdk/core";
 
-export type Direction = "up" | "down" | "left" | "right";
+import type { Direction } from "@/lib/grid-snake/steering";
 
 export interface SnakeBoardController {
   moveHead: (cell: GridCell) => void;

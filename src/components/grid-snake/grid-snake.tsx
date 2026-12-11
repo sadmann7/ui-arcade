@@ -26,12 +26,9 @@ import {
   createSnake,
   type Snake,
 } from "@/lib/grid-snake/snake";
+import { angleOf, type Direction } from "@/lib/grid-snake/steering";
 
-import {
-  createSnakeBoardController,
-  type Direction,
-  directionOf,
-} from "./snake-board";
+import { createSnakeBoardController, directionOf } from "./snake-board";
 import {
   SnakeBoardCell,
   SnakeBoardRoot,
@@ -39,13 +36,6 @@ import {
 } from "./snake-board-parts";
 
 type Status = "attract" | "playing" | "paused" | "over";
-
-const VECTORS: Record<Direction, [number, number]> = {
-  up: [0, -1],
-  down: [0, 1],
-  left: [-1, 0],
-  right: [1, 0],
-};
 
 const HEADER = 24;
 const TOGGLES = new Set(["Enter", " ", "p", "P"]);
@@ -254,15 +244,8 @@ export function GridSnake({ seed }: GridSnakeProps) {
       const held = heldRef.current;
       if (isPressed) held.add(direction);
       else held.delete(direction);
-      if (!isPressed) return;
-      let x = 0;
-      let y = 0;
-      for (const each of held) {
-        x += VECTORS[each][0];
-        y += VECTORS[each][1];
-      }
-      if (x === 0 && y === 0) [x, y] = VECTORS[direction];
-      steerTo(Math.atan2(y, x));
+      const angle = angleOf(held, isPressed ? direction : undefined);
+      if (angle !== null) steerTo(angle);
     },
     [steerTo],
   );
