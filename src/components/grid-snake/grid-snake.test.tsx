@@ -162,6 +162,24 @@ it("steers from a drag without letting the press take focus off the head", async
   expect(screen.queryByRole("button", { name: "Resume" })).toBeNull();
 });
 
+it("mutes from the header without pausing the run, and remembers it", async () => {
+  const user = userEvent.setup();
+  render(<GridSnake seed={1} />);
+  await user.keyboard("{ArrowRight}");
+  const toggle = screen.getByRole("button", { name: "Sound" });
+  expect(toggle.getAttribute("aria-pressed")).toBe("true");
+  await user.click(toggle);
+  expect(toggle.getAttribute("aria-pressed")).toBe("false");
+  expect(document.activeElement).toBe(head());
+  expect(screen.queryByRole("button", { name: "Resume" })).toBeNull();
+  expect(localStorage.getItem("grid-snake:muted")).toBe("true");
+  cleanup();
+  render(<GridSnake seed={1} />);
+  expect(
+    screen.getByRole("button", { name: "Sound" }).getAttribute("aria-pressed"),
+  ).toBe("false");
+});
+
 it("shows the best score kept from an earlier visit", () => {
   localStorage.setItem("grid-snake:best", "7");
   render(<GridSnake seed={1} />);
