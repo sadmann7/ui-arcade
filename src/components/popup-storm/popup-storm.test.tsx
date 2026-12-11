@@ -4,15 +4,15 @@ import userEvent from "@testing-library/user-event";
 import { settle } from "@ui-sdk/core/testing";
 import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 
-import { getPopupHellAgent } from "@/lib/popup-hell/agent";
+import { getPopupStormAgent } from "@/lib/popup-storm/agent";
 import {
   DEFAULT_ARENA_SIZE,
   fallbackNodeRect,
   nodePositionInArena,
   startRun,
-} from "@/lib/popup-hell/engine";
+} from "@/lib/popup-storm/engine";
 
-import { PopupHell } from "./popup-hell";
+import { PopupStorm } from "./popup-storm";
 
 declare global {
   var __UI_SDK_STRICT__: boolean | undefined;
@@ -25,7 +25,7 @@ vi.mock("@ui-sdk/core", async (importOriginal) => ({
   announce: (text: string) => said.push(text),
 }));
 
-const agent = getPopupHellAgent();
+const agent = getPopupStormAgent();
 
 beforeAll(() => {
   globalThis.__UI_SDK_STRICT__ = true;
@@ -71,10 +71,10 @@ function waypoint(id: string) {
   return el;
 }
 
-describe("PopupHell", () => {
+describe("PopupStorm", () => {
   test("renders 30 waypoint nodes with one roving tab stop and moves real focus via spatialMove()", async () => {
     const user = userEvent.setup();
-    render(<PopupHell seed={101} />);
+    render(<PopupStorm seed={101} />);
 
     const nodes =
       document.querySelectorAll<HTMLButtonElement>("[data-node-id]");
@@ -116,7 +116,7 @@ describe("PopupHell", () => {
       score: 300,
       empCharge: 68,
     };
-    render(<PopupHell seed={55} initialState={seeded} />);
+    render(<PopupStorm seed={55} initialState={seeded} />);
 
     act(() => {
       waypoint("C3").focus();
@@ -157,7 +157,7 @@ describe("PopupHell", () => {
           : { ...bullet, isActive: false, respawnDelayMs: 5000 },
       ),
     };
-    render(<PopupHell seed={77} initialState={primed} />);
+    render(<PopupStorm seed={77} initialState={primed} />);
 
     const empButton = screen.getByRole("button", { name: /Fire EMP/ });
     act(() => {
@@ -187,7 +187,7 @@ describe("PopupHell", () => {
         isActive: false,
       })),
     };
-    render(<PopupHell seed={88} initialState={overState} />);
+    render(<PopupStorm seed={88} initialState={overState} />);
 
     await act(async () => {
       await settle();
@@ -242,7 +242,7 @@ describe("PopupHell", () => {
           : { ...bullet, isActive: false, respawnDelayMs: 5000 },
       ),
     };
-    render(<PopupHell seed={94} initialState={lethalAtE5} />);
+    render(<PopupStorm seed={94} initialState={lethalAtE5} />);
     act(() => {
       waypoint("E5").focus();
     });
@@ -290,7 +290,7 @@ describe("PopupHell", () => {
           : { ...bullet, isActive: false, respawnDelayMs: 5000 },
       ),
     };
-    render(<PopupHell seed={95} initialState={lethalAtE5} />);
+    render(<PopupStorm seed={95} initialState={lethalAtE5} />);
     act(() => {
       waypoint("E5").focus();
     });
@@ -315,7 +315,7 @@ describe("PopupHell", () => {
 
   test("locks arena, disables D-pad, and rejects agent moves while paused including on visibilitychange", async () => {
     const user = userEvent.setup();
-    render(<PopupHell seed={109} />);
+    render(<PopupStorm seed={109} />);
 
     await user.click(screen.getByRole("button", { name: "Start run" }));
     expect(document.activeElement).toBe(waypoint("C3"));
@@ -391,7 +391,7 @@ describe("PopupHell", () => {
       ),
     };
     const { container } = render(
-      <PopupHell seed={111} initialState={farBulletState} />,
+      <PopupStorm seed={111} initialState={farBulletState} />,
     );
     const arenaDiv = container.querySelector<HTMLElement>(
       '[data-status="playing"]',
@@ -463,7 +463,7 @@ describe("PopupHell", () => {
 
   test("launches from a non-C3 waypoint when moving before starting the run", async () => {
     const user = userEvent.setup();
-    render(<PopupHell seed={114} />);
+    render(<PopupStorm seed={114} />);
 
     await user.click(waypoint("E6"));
     expect(document.activeElement).toBe(waypoint("E6"));
@@ -477,7 +477,7 @@ describe("PopupHell", () => {
   });
 
   test("rejects invalid node IDs and invalid directions in agent actions", async () => {
-    render(<PopupHell seed={118} />);
+    render(<PopupStorm seed={118} />);
 
     const badNode = await agent.act({
       steps: [{ ref: "Constellation arena", action: "jumpTo", args: ["Z9"] }],
@@ -499,7 +499,7 @@ describe("PopupHell", () => {
   });
 
   test("tells an agent when a move runs off the edge of the arena", async () => {
-    render(<PopupHell seed={118} />);
+    render(<PopupStorm seed={118} />);
 
     const offEdge = await agent.act({
       steps: [
@@ -515,7 +515,7 @@ describe("PopupHell", () => {
 
   test("moves focus via the directional pad toolbar without stealing focus", async () => {
     const user = userEvent.setup();
-    render(<PopupHell seed={108} />);
+    render(<PopupStorm seed={108} />);
 
     await user.click(screen.getByRole("button", { name: "Start run" }));
     expect(document.activeElement).toBe(waypoint("C3"));
@@ -549,7 +549,7 @@ describe("PopupHell", () => {
           : { ...bullet, isActive: false, respawnDelayMs: 5000 },
       ),
     };
-    render(<PopupHell seed={92} initialState={lethalState} />);
+    render(<PopupStorm seed={92} initialState={lethalState} />);
 
     const dialog = await screen.findByRole("alertdialog", {
       name: "Shields depleted",
@@ -566,7 +566,7 @@ describe("PopupHell", () => {
 
   test("pauses on Escape, hides top-layer bullets, and resumes cleanly", async () => {
     const user = userEvent.setup();
-    render(<PopupHell seed={105} />);
+    render(<PopupStorm seed={105} />);
 
     await user.click(screen.getByRole("button", { name: "Start run" }));
     expect(
@@ -592,7 +592,7 @@ describe("PopupHell", () => {
 
   test("exposes named controls to createAgent(), supports piloting and guards Restart run", async () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-    render(<PopupHell seed={120} />);
+    render(<PopupStorm seed={120} />);
 
     const components = agent
       .snapshot()
@@ -676,14 +676,14 @@ describe("PopupHell", () => {
       },
     });
     try {
-      const { unmount } = render(<PopupHell seed={125} />);
+      const { unmount } = render(<PopupStorm seed={125} />);
       expect(
-        screen.getByText("WebMCP & window.popupHellAgent ready"),
+        screen.getByText("WebMCP & window.popupStormAgent ready"),
       ).toBeDefined();
       const snapshot = await tools.get("snapshot")?.execute({});
       expect(Array.isArray(snapshot)).toBe(true);
       unmount();
-      expect("popupHellAgent" in window).toBe(false);
+      expect("popupStormAgent" in window).toBe(false);
     } finally {
       Reflect.deleteProperty(document, "modelContext");
     }
@@ -691,7 +691,7 @@ describe("PopupHell", () => {
 
   test("keeps bullet popovers out of the accessibility tree", async () => {
     const user = userEvent.setup();
-    render(<PopupHell seed={130} />);
+    render(<PopupStorm seed={130} />);
 
     await user.click(screen.getByRole("button", { name: "Start run" }));
     const bullets = document.querySelectorAll(
@@ -706,7 +706,7 @@ describe("PopupHell", () => {
   });
 
   test("offers one launch button in the ready state", () => {
-    render(<PopupHell seed={131} />);
+    render(<PopupStorm seed={131} />);
 
     expect(
       screen.getAllByRole("button", { name: /^(Start|Launch) run$/ }),
@@ -716,7 +716,7 @@ describe("PopupHell", () => {
 
   test("ignores Home and End instead of teleporting across the board", async () => {
     const user = userEvent.setup();
-    render(<PopupHell seed={132} />);
+    render(<PopupStorm seed={132} />);
 
     await user.click(screen.getByRole("button", { name: "Start run" }));
     expect(document.activeElement).toBe(waypoint("C3"));
@@ -732,7 +732,7 @@ describe("PopupHell", () => {
 
   test("restarts from C3 mid-run and while paused", async () => {
     const user = userEvent.setup();
-    render(<PopupHell seed={133} />);
+    render(<PopupStorm seed={133} />);
 
     await user.click(screen.getByRole("button", { name: "Start run" }));
     await user.keyboard("{ArrowRight}");
@@ -771,7 +771,7 @@ describe("PopupHell", () => {
     });
 
     const { unmount } = render(
-      <PopupHell seed={134} initialState={lethal(450)} />,
+      <PopupStorm seed={134} initialState={lethal(450)} />,
     );
     const dialog = await screen.findByRole("alertdialog", {
       name: "Shields depleted",
@@ -783,7 +783,7 @@ describe("PopupHell", () => {
     );
     unmount();
 
-    render(<PopupHell seed={134} initialState={lethal(300)} />);
+    render(<PopupStorm seed={134} initialState={lethal(300)} />);
     const second = await screen.findByRole("alertdialog", {
       name: "Shields depleted",
     });
@@ -797,7 +797,7 @@ describe("PopupHell", () => {
       status: "over" as const,
       shields: 0,
     };
-    render(<PopupHell seed={135} initialState={overState} />);
+    render(<PopupStorm seed={135} initialState={overState} />);
     await act(async () => {
       await settle();
     });
@@ -813,15 +813,15 @@ describe("PopupHell", () => {
   test("stops the frame loop, audio and agent bridge on unmount", async () => {
     const user = userEvent.setup();
     const cancel = vi.spyOn(window, "cancelAnimationFrame");
-    const { unmount } = render(<PopupHell seed={136} />);
+    const { unmount } = render(<PopupStorm seed={136} />);
 
     await user.click(screen.getByRole("button", { name: "Start run" }));
-    expect("popupHellAgent" in window).toBe(true);
+    expect("popupStormAgent" in window).toBe(true);
     const request = vi.spyOn(window, "requestAnimationFrame");
 
     unmount();
     expect(cancel).toHaveBeenCalled();
-    expect("popupHellAgent" in window).toBe(false);
+    expect("popupStormAgent" in window).toBe(false);
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 50));
     });
@@ -830,7 +830,7 @@ describe("PopupHell", () => {
 
   test("explains the game in plain words and moves API details into the How it works disclosure", async () => {
     const user = userEvent.setup();
-    render(<PopupHell seed={140} />);
+    render(<PopupStorm seed={140} />);
 
     expect(
       screen.getByText(/Dodge the popups\. Your ship is the focused element\./),
@@ -865,7 +865,7 @@ describe("PopupHell", () => {
           : bullet,
       ),
     };
-    render(<PopupHell seed={141} initialState={hitState} />);
+    render(<PopupStorm seed={141} initialState={hitState} />);
 
     expect(document.body.textContent).toContain("Subscribe?");
 
@@ -900,7 +900,7 @@ describe("PopupHell", () => {
         },
       ],
     };
-    render(<PopupHell seed={142} initialState={withPopup} />);
+    render(<PopupStorm seed={142} initialState={withPopup} />);
     act(() => {
       waypoint("C3").focus();
     });
@@ -937,7 +937,7 @@ describe("PopupHell", () => {
         },
       ],
     };
-    render(<PopupHell seed={143} initialState={expiringPopup} />);
+    render(<PopupStorm seed={143} initialState={expiringPopup} />);
 
     const dismissButton = screen.getByRole("button", { name: "Accept all" });
     act(() => {

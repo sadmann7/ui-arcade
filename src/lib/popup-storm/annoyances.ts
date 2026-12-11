@@ -46,7 +46,7 @@ export const ANNOYANCES: Record<AnnoyanceKind, AnnoyanceSpec> = {
     kind: "rate",
     name: "App rating prompt",
     bulletLabel: "Rate app",
-    hitTitle: "Enjoying Popover Hell?",
+    hitTitle: "Enjoying Popup Storm?",
     hitBody: "Take a second to leave a 5-star review right now.",
     dismissLabel: "Remind me later",
   },

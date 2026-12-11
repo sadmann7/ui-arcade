@@ -265,7 +265,7 @@ export const previews: Record<string, Preview> = {
       </svg>
     ),
   },
-  "popup-hell": {
+  "popup-storm": {
     surface: "#16111e",
     isOutlined: true,
     behavior: "Popover · spatialMove · AlertDialog",

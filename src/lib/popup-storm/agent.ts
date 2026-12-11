@@ -12,7 +12,7 @@ function askPerson(step: AgentAction) {
 
 let sharedAgent: ReturnType<typeof createAgent> | null = null;
 
-export function getPopupHellAgent() {
+export function getPopupStormAgent() {
   sharedAgent ??= createAgent({ allow: askPerson });
   return sharedAgent;
 }
@@ -30,14 +30,14 @@ export function hasWebMcp() {
 
 let browserAgent: ReturnType<typeof createAgent> | null = null;
 
-export function registerPopupHellWebMcp() {
-  const agent = getPopupHellAgent();
-  Object.assign(window, { popupHellAgent: agent });
+export function registerPopupStormWebMcp() {
+  const agent = getPopupStormAgent();
+  Object.assign(window, { popupStormAgent: agent });
   // registerTools asks after the bridge's allow, so one bridge would ask twice.
   browserAgent ??= createAgent({ allow: () => true });
   const unregister = registerTools(browserAgent, { allow: askPerson });
   return () => {
     unregister();
-    Reflect.deleteProperty(window, "popupHellAgent");
+    Reflect.deleteProperty(window, "popupStormAgent");
   };
 }

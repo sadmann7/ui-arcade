@@ -5,7 +5,7 @@ const leadSlugs = [
   "menu-tetris",
   "slider-3d",
   "doom-grid",
-  "popup-hell",
+  "popup-storm",
   "grid-snake",
 ];
 

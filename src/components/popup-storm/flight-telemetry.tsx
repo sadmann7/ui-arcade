@@ -8,9 +8,9 @@ import {
   MeterValue,
 } from "@ui-sdk/react/meter";
 
-import type { UiSnapshot } from "@/hooks/popup-hell/use-popup-hell-game";
+import type { UiSnapshot } from "@/hooks/popup-storm/use-popup-storm-game";
 
-import { CORES_PER_WAVE } from "@/lib/popup-hell/engine";
+import { CORES_PER_WAVE } from "@/lib/popup-storm/engine";
 
 interface FlightTelemetryProps {
   ui: UiSnapshot;
@@ -111,13 +111,13 @@ export function FlightTelemetry({
         className="group/emp flex flex-col gap-1"
       >
         <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.08em] whitespace-nowrap uppercase sm:text-[11px] sm:tracking-[0.1em]">
-          <MeterLabel className="text-muted-foreground group-data-ready/emp:font-semibold group-data-ready/emp:text-(--hell-sky)">
+          <MeterLabel className="text-muted-foreground group-data-ready/emp:font-semibold group-data-ready/emp:text-(--storm-sky)">
             {isEmpReady ? "EMP READY" : "EMP"}
           </MeterLabel>
           <MeterValue className="text-foreground tabular-nums" />
         </div>
         <MeterTrack className="h-2.5 w-full overflow-hidden rounded-[2px] border border-border bg-muted">
-          <MeterIndicator className="h-full bg-primary transition-[width] duration-150 group-data-ready/emp:bg-(--hell-sky) group-data-ready/emp:shadow-[0_0_12px_color-mix(in_srgb,var(--hell-sky)_85%,transparent)]" />
+          <MeterIndicator className="h-full bg-primary transition-[width] duration-150 group-data-ready/emp:bg-(--storm-sky) group-data-ready/emp:shadow-[0_0_12px_color-mix(in_srgb,var(--storm-sky)_85%,transparent)]" />
         </MeterTrack>
       </Meter>
     </section>

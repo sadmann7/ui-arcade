@@ -6,8 +6,8 @@ import { Button } from "@ui-sdk/react/button";
 import { Toggle } from "@ui-sdk/react/toggle";
 import { Toolbar, ToolbarButton } from "@ui-sdk/react/toolbar";
 
-import type { UiSnapshot } from "@/hooks/popup-hell/use-popup-hell-game";
-import type { Direction } from "@/lib/popup-hell/engine";
+import type { UiSnapshot } from "@/hooks/popup-storm/use-popup-storm-game";
+import type { Direction } from "@/lib/popup-storm/engine";
 
 interface ArenaControlsProps {
   ui: UiSnapshot;
@@ -96,7 +96,7 @@ export function ArenaControls({
           disabled={!isEmpReady}
           onMouseDown={keepFocus}
           onClick={onFireEmp}
-          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control border border-(--hell-sky)/45 bg-(--hell-sky-deep) px-3 font-ui text-xs font-semibold text-(--hell-sky-soft) hover:border-(--hell-sky) disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground sm:h-10 sm:gap-2 sm:px-4 sm:text-sm"
+          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control border border-(--storm-sky)/45 bg-(--storm-sky-deep) px-3 font-ui text-xs font-semibold text-(--storm-sky-soft) hover:border-(--storm-sky) disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground sm:h-10 sm:gap-2 sm:px-4 sm:text-sm"
         >
           Fire EMP
           <span aria-hidden="true" className="font-mono text-xs tabular-nums">

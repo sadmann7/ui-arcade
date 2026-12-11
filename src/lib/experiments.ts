@@ -36,8 +36,8 @@ export const experiments: Experiment[] = [
       "Tetris with toolbars, menubars and tab lists for pieces. A full row only clears once you arrow through every cell in it.",
   },
   {
-    slug: "popup-hell",
-    title: "Popup Hell",
+    slug: "popup-storm",
+    title: "Popup Storm",
     description:
       "Dodge cookie banners, newsletter prompts and “Are you sure?” popups. Your ship is the focused element, every popup is a real top-layer Popover, and three hits trap you in a modal.",
   },

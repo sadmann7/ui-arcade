@@ -49,7 +49,7 @@ const nextConfig: NextConfig = {
   ],
   redirects: async () => [
     { source: "/doom-pixels", destination: "/doom-grid", permanent: true },
-    { source: "/popover-hell", destination: "/popup-hell", permanent: true },
+    { source: "/popover-hell", destination: "/popup-storm", permanent: true },
     { source: "/calendar-snake", destination: "/grid-snake", permanent: true },
     { source: "/computer", destination: "/", permanent: true },
     { source: "/computer/:path*", destination: "/", permanent: true },
