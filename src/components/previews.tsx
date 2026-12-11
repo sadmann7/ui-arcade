@@ -23,6 +23,21 @@ const doomGridCells = [
   [0, 0.5, 1, 1, 0.5, 0],
 ];
 
+const gridSnakeBody: [number, number, string][] = [
+  [0, 4, "#8a120e"],
+  [1, 4, "#d62610"],
+  [2, 3, "#d62610"],
+  [3, 3, "#f25810"],
+  [4, 2, "#f25810"],
+  [5, 2, "#ff961e"],
+  [6, 2, "#ffd048"],
+  [7, 1, "#ffd048"],
+  [6, 1, "#ff961e"],
+  [7, 2, "#fff0be"],
+  [8, 1, "#f0f5ff"],
+  [8, 2, "#ffd048"],
+];
+
 const snakeEmpty: [number, number, number][] = [
   [2, 10, 12],
   [17, 10, 12],
@@ -259,6 +274,45 @@ export const previews: Record<string, Preview> = {
           stroke="#463a2a"
           strokeWidth="1.5"
         />
+      </svg>
+    ),
+  },
+  "grid-snake": {
+    surface: "#090f1a",
+    isOutlined: true,
+    behavior: "Grid · Live region",
+    art: (
+      <svg viewBox="0 0 104 80">
+        <g fill="none" stroke="#1c2840" strokeWidth="1">
+          {Array.from({ length: 10 }, (_, index) => (
+            <path key={`v${index}`} d={`M${8 + index * 10} 6V78`} />
+          ))}
+          {Array.from({ length: 7 }, (_, index) => (
+            <path key={`h${index}`} d={`M8 ${12 + index * 10}H98`} />
+          ))}
+        </g>
+        <rect x="8" y="0" width="90" height="6" fill="#1c2840" />
+        <rect x="0" y="12" width="6" height="66" fill="#1c2840" />
+        {gridSnakeBody.map(([x, y, fill]) => (
+          <rect
+            key={`${x}-${y}`}
+            x={9 + x * 10}
+            y={13 + y * 10}
+            width="8"
+            height="8"
+            fill={fill}
+          />
+        ))}
+        <rect
+          x="88"
+          y="22"
+          width="10"
+          height="10"
+          fill="none"
+          stroke="#3ddc97"
+          strokeWidth="2"
+        />
+        <rect x="69" y="63" width="8" height="8" fill={amber} />
       </svg>
     ),
   },
