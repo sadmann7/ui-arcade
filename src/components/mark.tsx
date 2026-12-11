@@ -1,19 +1,16 @@
-import { pixelWord } from "./pixels";
-
-const ui = pixelWord("UI");
-const arcade = pixelWord("ARCADE", ui.width + 4);
-const width = ui.width + 4 + arcade.width;
-
 export function Logo({ className }: { className?: string }) {
   return (
-    <svg
-      role="img"
-      aria-label="UI Arcade"
-      viewBox={`0 0 ${width} 7`}
-      className={`h-[1em] w-auto shrink-0 ${className ?? ""}`}
+    <span
+      className={`inline-flex shrink-0 items-center gap-2 font-ui text-sm leading-[18px] font-semibold tracking-[-0.02em] text-foreground ${className ?? ""}`}
     >
-      <path d={ui.d} fill="var(--color-primary)" />
-      <path d={arcade.d} fill="var(--color-foreground)" />
-    </svg>
+      <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3 shrink-0">
+        <path
+          fill="var(--color-primary)"
+          fillRule="evenodd"
+          d="M0 0h16v16H0zM2 2v12h12V2zM4 4h8v8H4z"
+        />
+      </svg>
+      UI Arcade
+    </span>
   );
 }
