@@ -42,8 +42,8 @@ function envelope(
 function blip(ctx: AudioContext, out: AudioNode, at: number, score: number) {
   const pitch = eatPitch(score);
   for (const [offset, from, volume] of [
-    [0, pitch, 0.16],
-    [0.05, pitch * 1.5, 0.1],
+    [0, pitch, 0.24],
+    [0.05, pitch * 1.5, 0.14],
   ] as const) {
     const osc = ctx.createOscillator();
     osc.type = "triangle";
@@ -87,7 +87,7 @@ export function createSound(): Sound {
     filter.type = "bandpass";
     filter.frequency.value = 2400;
     filter.Q.value = 1.5;
-    const gain = envelope(ctx, at, 0.05, 0.018);
+    const gain = envelope(ctx, at, 0.14, 0.018);
     source.connect(filter).connect(gain).connect(out);
     source.start(at);
     source.stop(at + 0.02);
@@ -121,7 +121,7 @@ export function createSound(): Sound {
         try {
           context = new AudioContext();
           output = context.createGain();
-          output.gain.value = 0.6;
+          output.gain.value = 1;
           output.connect(context.destination);
         } catch {
           context = null;
