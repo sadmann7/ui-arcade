@@ -16,7 +16,6 @@
     "lint": "oxlint --deny-warnings .",
     "lint:fix": "oxlint --fix .",
     "setup:engine": "node src/lib/doom-grid/engine/build.mjs",
-    "setup:linux": "node src/lib/linux-grid/engine/setup.mjs",
     "start": "next start",
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit"
@@ -25,7 +24,6 @@
     "@ui-sdk/core": "0.1.0-beta.23",
     "@ui-sdk/react": "0.1.0-beta.23",
     "cn": "^0.5.2",
-    "gbajs": "1.1.2",
     "next": "16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

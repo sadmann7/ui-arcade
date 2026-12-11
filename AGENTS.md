@@ -20,7 +20,7 @@ Default to no comment. Write one only for a constraint, an external quirk, or an
 
 ## Project
 
-UI Arcade is a playground of experiments built with Next.js, Tailwind CSS and UI SDK: deep browser tools, such as a trace waterfall inspector or a beatmaker, agent-native demos built on `createAgent` and WebMCP, and toys, such as the games already here.
+UI Arcade is a playground of experiments built with Next.js, Tailwind CSS and UI SDK: UI components pushed somewhere they were never meant to go, such as Doom in a data grid or Tetris in a menu, and agent-native demos built on `createAgent` and WebMCP.
 
 - `src/app`: the gallery at `/`, one thin route per experiment and their metadata images.
 - `src/styles/globals.css`: the color tokens, which use shadcn/ui role names.
