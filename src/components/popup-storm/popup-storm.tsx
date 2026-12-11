@@ -8,17 +8,17 @@ import {
 import Link from "next/link";
 import * as React from "react";
 
-import type { GameState } from "@/lib/popover-hell/engine";
+import type { GameState } from "@/lib/popup-storm/engine";
 
-import { usePopoverHellGame } from "@/hooks/popover-hell/use-popover-hell-game";
-import { hasWebMcp } from "@/lib/popover-hell/agent";
+import { usePopupStormGame } from "@/hooks/popup-storm/use-popup-storm-game";
+import { hasWebMcp } from "@/lib/popup-storm/agent";
 
 import { ArenaBoard } from "./arena-board";
 import { ArenaControls } from "./arena-controls";
 import { FlightTelemetry } from "./flight-telemetry";
 import { GameOverDialog } from "./game-over-dialog";
 
-interface PopoverHellProps {
+interface PopupStormProps {
   seed?: number;
   initialState?: GameState;
 }
@@ -27,8 +27,8 @@ function subscribeToNothing() {
   return () => {};
 }
 
-export function PopoverHell({ seed, initialState }: PopoverHellProps) {
-  const game = usePopoverHellGame({ seed, initialState });
+export function PopupStorm({ seed, initialState }: PopupStormProps) {
+  const game = usePopupStormGame({ seed, initialState });
   const isWebMcpReady = React.useSyncExternalStore(
     subscribeToNothing,
     hasWebMcp,
@@ -38,7 +38,7 @@ export function PopoverHell({ seed, initialState }: PopoverHellProps) {
   const isEmpReady = ui.status === "playing" && ui.empCharge >= 100;
 
   return (
-    <div className="min-h-dvh overflow-x-clip [--hell-core-deep:#0e261f] [--hell-core-pale:#a7f3d0] [--hell-core-soft:#6ee7b7] [--hell-core:#34d399] [--hell-graze:#ffc23d] [--hell-ring-offset:#120f0c] [--hell-ship-deep:#1e1a12] [--hell-sky-deep:#0f2330] [--hell-sky-soft:#7dd3fc] [--hell-sky:#38bdf8]">
+    <div className="min-h-dvh overflow-x-clip [--storm-core-deep:#0e261f] [--storm-core-pale:#a7f3d0] [--storm-core-soft:#6ee7b7] [--storm-core:#34d399] [--storm-graze:#ffc23d] [--storm-ring-offset:#120f0c] [--storm-ship-deep:#1e1a12] [--storm-sky-deep:#0f2330] [--storm-sky-soft:#7dd3fc] [--storm-sky:#38bdf8]">
       <a
         href="#arena-controls"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-primary focus:px-3 focus:py-2 focus:font-ui focus:text-sm focus:font-semibold focus:text-primary-foreground"
@@ -56,12 +56,12 @@ export function PopoverHell({ seed, initialState }: PopoverHellProps) {
               <span aria-hidden="true">←</span> Back to gallery
             </Link>
             <p className="font-mono text-xs leading-4 tracking-[0.12em] text-primary uppercase">
-              Keyboard bullet hell · Focus is your ship
+              Dodge every popup · Focus is your ship
             </p>
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <h1 className="font-display text-3xl leading-tight tracking-[-0.04em] sm:text-4xl">
-              Popover Bullet Hell
+              Popup Storm
             </h1>
           </div>
           <p className="max-w-[74ch] font-ui text-sm leading-5 text-pretty text-secondary-foreground">
@@ -168,8 +168,8 @@ export function PopoverHell({ seed, initialState }: PopoverHellProps) {
           </div>
           <p className="font-mono text-[11px] text-faint-foreground">
             {isWebMcpReady
-              ? "WebMCP & window.popoverHellAgent ready"
-              : "window.popoverHellAgent ready"}
+              ? "WebMCP & window.popupStormAgent ready"
+              : "window.popupStormAgent ready"}
           </p>
         </footer>
       </main>

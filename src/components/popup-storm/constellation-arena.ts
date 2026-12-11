@@ -13,7 +13,7 @@ import {
   START_NODE_ID,
   WAYPOINT_BY_ID,
   WAYPOINTS,
-} from "@/lib/popover-hell/engine";
+} from "@/lib/popup-storm/engine";
 
 export interface ConstellationArenaController {
   jumpTo: (nodeId: string) => void;
