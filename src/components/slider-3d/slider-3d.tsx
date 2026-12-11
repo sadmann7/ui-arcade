@@ -1,37 +1,68 @@
 "use client";
 
 import { announce } from "@ui-sdk/core";
-import { Button } from "@ui-sdk/react/button";
 import { createSelectController } from "@ui-sdk/react/select";
+import { cn } from "cn";
 import * as React from "react";
 
 import { useLabyrinth } from "@/hooks/slider-3d/use-labyrinth";
 import { useMovementKeys } from "@/hooks/slider-3d/use-movement-keys";
+import { parseSharedRun } from "@/lib/slider-3d/run";
 import { RELICS } from "@/lib/slider-3d/world";
 
 import { LabyrinthHeader } from "./labyrinth-header";
 import { LabyrinthPanel } from "./labyrinth-panel";
 import { RelicOverlay } from "./relic-overlay";
+import { ResultCard } from "./result-card";
+import styles from "./slider-3d.module.css";
 import { SliderViewport } from "./slider-viewport";
+
+function subscribeToNothing() {
+  return () => {};
+}
+
+function readLocationSearch() {
+  return window.location.search;
+}
 
 export function Slider3D() {
   const [resolutionController] = React.useState(createSelectController);
-  const [showRails, setShowRails] = React.useState(false);
+  const [showRails, setShowRails] = React.useState(true);
+  const [isWalking, setIsWalking] = React.useState(false);
+  const [isPointerOverViewport, setIsPointerOverViewport] =
+    React.useState(false);
   const stageRef = React.useRef<HTMLElement>(null);
   const labyrinth = useLabyrinth();
   const { columns, world, telemetry } = labyrinth;
+  const search = React.useSyncExternalStore(
+    subscribeToNothing,
+    readLocationSearch,
+    () => "",
+  );
+  const sharedRun = parseSharedRun(search, RELICS.length);
+  const isRailsFaded = isWalking && !isPointerOverViewport;
+
+  const onPointerHoverChange = React.useCallback((isOver: boolean) => {
+    setIsPointerOverViewport(isOver);
+  }, []);
 
   function onRailsChange(next: boolean) {
     setShowRails(next);
     announce(next ? "Slider rails shown" : "3D wall view");
   }
 
+  function onPlayAgain() {
+    setIsWalking(false);
+    labyrinth.onPlayAgain();
+    stageRef.current?.focus();
+  }
+
   useMovementKeys({
     stageRef,
-    isSuspended: () => resolutionController.isOpen(),
-    onMove: (forward, strafe, turn, frameMs) =>
-      labyrinth.move(forward, strafe, turn, { frameMs }),
+    isSuspended: () => resolutionController.isOpen() || labyrinth.isRunEnded,
+    onMove: (forward, strafe, turn) => labyrinth.move(forward, strafe, turn),
     onStop: labyrinth.onSettle,
+    onWalkingChange: setIsWalking,
     onShortcut: (key) => {
       if (key === "t") onRailsChange(!showRails);
       else if (key === "r") labyrinth.onResetWalls();
@@ -44,7 +75,9 @@ export function Slider3D() {
     <main className="relative isolate flex min-h-dvh flex-col gap-4 overflow-x-clip px-4 pt-4 pb-6 sm:px-6 lg:h-dvh lg:min-h-[45rem]">
       <LabyrinthHeader
         world={world}
-        frameMs={labyrinth.frameMs}
+        remainingMs={labyrinth.remainingMs}
+        runStatus={labyrinth.runStatus}
+        sharedRun={sharedRun}
         columns={columns}
         resolutionController={resolutionController}
         showRails={showRails}
@@ -60,7 +93,11 @@ export function Slider3D() {
           ref={stageRef}
           tabIndex={-1}
           aria-label="3D slider viewport stage"
-          className="silk-stage flex min-h-[22rem] flex-col overflow-hidden rounded-stage p-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-[28rem] sm:p-3"
+          data-shaking={labyrinth.isShaking ? "" : undefined}
+          className={cn(
+            "silk-stage relative flex min-h-[22rem] flex-col overflow-hidden rounded-stage p-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-[28rem] sm:p-3",
+            labyrinth.isShaking && styles.shaking,
+          )}
         >
           <a
             href="#slider-3d-controls"
@@ -68,33 +105,21 @@ export function Slider3D() {
           >
             Skip wall sliders
           </a>
-          {world.hasEscaped ? (
-            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-control border border-emerald-400/50 bg-emerald-400/12 px-3.5 py-2.5">
-              <p className="font-display text-base leading-5 text-emerald-200">
-                Labyrinth escaped — all {RELICS.length} relics recovered using{" "}
-                {columns} vertical Sliders.
-              </p>
-              <Button
-                onClick={() => {
-                  labyrinth.onPlayAgain();
-                  stageRef.current?.focus();
-                }}
-                className="inline-flex h-8 cursor-pointer items-center justify-center rounded-control bg-primary px-3 font-ui text-xs font-semibold text-primary-foreground transition-transform duration-150 hover:bg-primary/90 active:scale-[0.97]"
-              >
-                Play again
-              </Button>
-            </div>
-          ) : null}
 
-          <div className="relative min-h-0 flex-1">
+          <div
+            inert={labyrinth.isRunEnded || undefined}
+            className="relative min-h-0 flex-1"
+          >
             <SliderViewport
               key={columns}
               columns={columns}
               showRails={showRails}
+              isRailsFaded={isRailsFaded}
               paintRef={labyrinth.paintRef}
               frameColumnsRef={labyrinth.frameColumnsRef}
               onColumnWarp={labyrinth.onColumnWarp}
               onColumnCommit={labyrinth.onColumnCommit}
+              onPointerHoverChange={onPointerHoverChange}
             />
             <RelicOverlay relics={labyrinth.relics} />
           </div>
@@ -109,10 +134,18 @@ export function Slider3D() {
                 {telemetry.centerHeight}%
               </span>
             </div>
-            <span className="truncate text-[11px] text-muted-foreground">
+            <span className="text-[11px] text-muted-foreground sm:truncate">
               {labyrinth.statusBanner}
             </span>
           </div>
+
+          {labyrinth.resultSummary ? (
+            <ResultCard
+              summary={labyrinth.resultSummary}
+              columns={columns}
+              onPlayAgain={onPlayAgain}
+            />
+          ) : null}
         </section>
 
         <LabyrinthPanel

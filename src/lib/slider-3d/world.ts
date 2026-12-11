@@ -37,7 +37,7 @@ export interface WorldState {
 
 export const MAP_SIZE = 16;
 
-// 0 = open floor, 1 = obsidian stone, 2 = brass pillar, 3 = crimson vault, 4 = emerald bay, 5 = exit portal.
+// 0 = open floor, 1 = obsidian stone, 2 = brass pillar, 3 = crimson vault, 4 = emerald bay, 5 = vault landmark.
 export const WORLD_MAP: readonly (readonly number[])[] = [
   [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   [1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 4, 0, 0, 0, 5, 1],
@@ -87,7 +87,7 @@ export const WALL_MATERIALS: Record<WallMaterialId, WallMaterialMeta> = {
     accentHue: 168,
   },
   5: {
-    name: "Exit portal",
+    name: "Vault landmark",
     hue: 46,
     saturation: 78,
     baseLightness: 62,
@@ -133,10 +133,9 @@ const CRAWL_LIFT_THRESHOLD = 0.45;
 const MAX_TOTAL_SHIFT = 0.9;
 const PLAYER_RADIUS = 0.24;
 const RELIC_PICKUP_RADIUS = 0.72;
-const PORTAL_EXIT_RADIUS = 1.15;
 
 export const PORTAL_MATERIAL = 5;
-const PORTAL = { label: "Exit portal", x: 14.5, y: 1.5 };
+export const VAULT_MATERIAL = 3;
 
 export function cellKey(mapX: number, mapY: number) {
   return `${mapX},${mapY}`;
@@ -375,11 +374,8 @@ export function movePlayer(
   let hasEscaped = world.hasEscaped;
   let escapedNow = false;
   if (!hasEscaped && collectedRelics.length === RELICS.length) {
-    const portalDist = Math.hypot(nextX - PORTAL.x, nextY - PORTAL.y);
-    if (portalDist <= PORTAL_EXIT_RADIUS) {
-      hasEscaped = true;
-      escapedNow = true;
-    }
+    hasEscaped = true;
+    escapedNow = true;
   }
 
   return {
@@ -402,13 +398,13 @@ export function describeMove({
   world,
 }: ReturnType<typeof movePlayer>) {
   if (escapedNow) {
-    return `Labyrinth escaped! All ${RELICS.length} relics recovered.`;
+    return pickedRelic
+      ? `Collected ${pickedRelic.name} (${RELICS.length}/${RELICS.length}) — all relics recovered!`
+      : `All ${RELICS.length} relics recovered!`;
   }
   if (!pickedRelic) return null;
   const count = world.collectedRelics.length;
-  return count === RELICS.length
-    ? `Collected ${pickedRelic.name} (${count}/${RELICS.length}) — Exit portal unlocked!`
-    : `Collected ${pickedRelic.name} (${count}/${RELICS.length}).`;
+  return `Collected ${pickedRelic.name} (${count}/${RELICS.length}).`;
 }
 
 export function turnPlayer(world: WorldState, deltaAngle: number): WorldState {
@@ -429,25 +425,22 @@ export function nearestObjective(world: WorldState): {
   const remaining = RELICS.filter(
     (relic) => !world.collectedRelics.includes(relic.id),
   );
-  const targets =
-    remaining.length > 0
-      ? remaining.map((relic) => ({
-          label: relic.name,
-          x: relic.x,
-          y: relic.y,
-        }))
-      : [PORTAL];
+  const first = remaining[0];
+  if (!first) {
+    return {
+      label: "All relics recovered",
+      distance: 0,
+      relativeDirection: "complete",
+    };
+  }
 
-  let best = PORTAL;
+  let best = first;
   let bestDist = Infinity;
-  for (const target of targets) {
-    const dist = Math.hypot(
-      target.x - world.player.x,
-      target.y - world.player.y,
-    );
+  for (const relic of remaining) {
+    const dist = Math.hypot(relic.x - world.player.x, relic.y - world.player.y);
     if (dist < bestDist) {
       bestDist = dist;
-      best = target;
+      best = relic;
     }
   }
 
@@ -465,7 +458,7 @@ export function nearestObjective(world: WorldState): {
   else if (Math.abs(diff) > 2.3) relativeDirection = "behind you";
 
   return {
-    label: best.label,
+    label: best.name,
     distance: bestDist,
     relativeDirection,
   };
