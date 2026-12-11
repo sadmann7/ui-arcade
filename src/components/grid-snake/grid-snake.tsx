@@ -40,6 +40,8 @@ type Status = "attract" | "playing" | "paused" | "over";
 
 const HEADER = 24;
 const TOGGLES = new Set(["Enter", " ", "p", "P"]);
+// A touch only counts as a gesture that may start audio once it ends.
+const UNLOCKS = ["keydown", "pointerdown", "pointerup", "touchend"] as const;
 const SCOPE = "[data-grid-snake-field]";
 const css = painterCss(SCOPE);
 
@@ -70,6 +72,7 @@ export function GridSnake({ seed }: GridSnakeProps) {
   );
   const isReducedMotion = useReducedMotion();
   const isReducedMotionRef = React.useRef(isReducedMotion);
+  const clickedRef = React.useRef<Cell | null>(null);
   const areaRef = React.useRef<HTMLDivElement>(null);
   const fieldRef = React.useRef<HTMLDivElement>(null);
   const nameRef = React.useRef<HTMLSpanElement>(null);
@@ -98,11 +101,13 @@ export function GridSnake({ seed }: GridSnakeProps) {
   }, []);
 
   React.useEffect(() => {
-    document.addEventListener("keydown", sound.unlock, true);
-    document.addEventListener("pointerdown", sound.unlock, true);
+    for (const type of UNLOCKS) {
+      document.addEventListener(type, sound.unlock, true);
+    }
     return () => {
-      document.removeEventListener("keydown", sound.unlock, true);
-      document.removeEventListener("pointerdown", sound.unlock, true);
+      for (const type of UNLOCKS) {
+        document.removeEventListener(type, sound.unlock, true);
+      }
       sound.close();
     };
   }, [sound]);
@@ -115,7 +120,14 @@ export function GridSnake({ seed }: GridSnakeProps) {
   const onHead = React.useCallback(
     (cell: Cell) => {
       board.moveHead(cell);
-      if (statusRef.current === "playing" && !isReducedMotionRef.current) {
+      const last = clickedRef.current;
+      clickedRef.current = cell;
+      const isNewCell = last?.row !== cell.row || last.col !== cell.col;
+      if (
+        isNewCell &&
+        statusRef.current === "playing" &&
+        !isReducedMotionRef.current
+      ) {
         sound.play("move");
       }
       if (nameRef.current) nameRef.current.textContent = cellName(cell);

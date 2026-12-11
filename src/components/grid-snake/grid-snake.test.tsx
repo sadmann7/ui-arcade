@@ -180,6 +180,33 @@ it("mutes from the header without pausing the run, and remembers it", async () =
   ).toBe("false");
 });
 
+it("starts audio when a tap ends, since a touch only counts as a gesture then", () => {
+  const created = vi.fn();
+  vi.stubGlobal(
+    "AudioContext",
+    class {
+      state = "suspended";
+      destination = {};
+      constructor() {
+        created();
+      }
+      createGain() {
+        return { gain: { value: 0 }, connect() {} };
+      }
+      resume() {
+        return Promise.resolve();
+      }
+      close() {
+        return Promise.resolve();
+      }
+    },
+  );
+  render(<GridSnake seed={1} />);
+  expect(created).not.toHaveBeenCalled();
+  fireEvent.pointerUp(field(), { pointerId: 1, pointerType: "touch" });
+  expect(created).toHaveBeenCalledOnce();
+});
+
 it("shows the best score kept from an earlier visit", () => {
   localStorage.setItem("grid-snake:best", "7");
   render(<GridSnake seed={1} />);
