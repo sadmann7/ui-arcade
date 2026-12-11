@@ -38,56 +38,7 @@ const gridSnakeBody: [number, number, string][] = [
   [8, 2, "#ffd048"],
 ];
 
-const snakeEmpty: [number, number, number][] = [
-  [2, 10, 12],
-  [17, 10, 12],
-  [32, 10, 12],
-  [47, 10, 12],
-  [62, 10, 12],
-  [2, 25, 12],
-  [17, 25, 12],
-  [77, 25, 12],
-  [2, 40, 12],
-  [32, 40, 12],
-  [47, 40, 12],
-  [77, 40, 12],
-  [92, 40, 12],
-  [2, 55, 12],
-  [17, 55, 12],
-  [32, 55, 12],
-  [47, 55, 12],
-  [62, 55, 12],
-  [77, 55, 12],
-  [92, 55, 12],
-  [2, 70, 10],
-  [17, 70, 10],
-  [32, 70, 10],
-];
-
 export const previews: Record<string, Preview> = {
-  "calendar-snake": {
-    surface: "#c9c5d2",
-    behavior: "Calendar grid · Selection",
-    art: (
-      <svg viewBox="0 0 104 80">
-        <rect x="2" y="0" width="102" height="6" fill={ink} />
-        <g fill={ink} fillOpacity="0.18">
-          {snakeEmpty.map(([x, y, height]) => (
-            <rect key={`${x}-${y}`} x={x} y={y} width="12" height={height} />
-          ))}
-        </g>
-        <g fill={ink}>
-          <rect x="32" y="25" width="12" height="12" />
-          <rect x="47" y="25" width="12" height="12" />
-          <rect x="62" y="25" width="12" height="12" />
-          <rect x="62" y="40" width="12" height="12" />
-        </g>
-        <rect x="62" y="55" width="12" height="12" fill={pink} />
-        <rect x="17" y="40" width="12" height="12" fill={amber} />
-        <rect x="77" y="10" width="27" height="12" fill={red} />
-      </svg>
-    ),
-  },
   "containment-breach": {
     surface: red,
     behavior: "Agent bridge · Switch · OTP",
