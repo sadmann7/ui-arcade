@@ -6,7 +6,7 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { AnnouncerReset } from "./announcer-reset";
 
-const navigation = vi.hoisted(() => ({ pathname: "/calendar-snake" }));
+const navigation = vi.hoisted(() => ({ pathname: "/menu-tetris" }));
 
 vi.mock("next/navigation", () => ({
   usePathname: () => navigation.pathname,
@@ -48,7 +48,7 @@ function wait() {
 
 function navigate(rerender: (ui: React.ReactNode) => void, greeting?: string) {
   announce("Cake on Thursday.");
-  navigation.pathname = navigation.pathname === "/" ? "/calendar-snake" : "/";
+  navigation.pathname = navigation.pathname === "/" ? "/menu-tetris" : "/";
   rerender(<Layout greeting={greeting} />);
   wait();
 }
