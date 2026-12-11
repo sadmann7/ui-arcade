@@ -51,15 +51,15 @@ export function GameOverDialog({
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <p className="font-mono text-xs tracking-[0.14em] text-destructive uppercase">
-              Modal AlertDialog · Focus trapped
+              Popup overload · Focus trapped
             </p>
             <AlertDialogTitle className="font-display text-3xl tracking-[-0.03em]">
               Shields depleted
             </AlertDialogTitle>
             <AlertDialogDescription className="font-ui text-sm leading-5 text-secondary-foreground">
-              Your focus ship took three hits from top-layer Popover hazards.
-              Keyboard focus is trapped inside this AlertDialog until you play
-              again, leave, or press Escape to reset the board.
+              Three hostile popups broke through your shields. Your focus is
+              trapped in this dialog until you accept cookies to play again,
+              return to the gallery, or press Escape.
             </AlertDialogDescription>
           </div>
 
@@ -113,9 +113,9 @@ export function GameOverDialog({
             <AlertDialogClose
               data-autofocus=""
               value="play-again"
-              className="inline-flex h-10 items-center justify-center rounded-control bg-primary px-5 font-ui text-sm font-semibold text-primary-foreground hover:bg-ring"
+              className="inline-flex h-10 cursor-pointer items-center justify-center rounded-control bg-primary px-4 font-ui text-sm font-semibold text-primary-foreground hover:bg-ring"
             >
-              Play again
+              Accept all cookies to continue
             </AlertDialogClose>
           </div>
         </div>

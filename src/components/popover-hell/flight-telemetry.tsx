@@ -34,7 +34,7 @@ export function FlightTelemetry({
       className="silk-glass grid grid-cols-3 gap-2.5 rounded-card p-2.5 sm:grid-cols-6 sm:gap-4 sm:px-4 sm:py-3"
     >
       <div className="flex flex-col gap-0.5">
-        <span className={LABEL_CLASS}>activeElement</span>
+        <span className={LABEL_CLASS}>Focus ship</span>
         <span
           data-testid="telemetry-active-node"
           className="font-mono text-sm font-semibold text-ring tabular-nums sm:text-base"

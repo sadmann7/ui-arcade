@@ -5,6 +5,7 @@ export interface AudioEngine {
   playRicochet: () => void;
   playGraze: () => void;
   playHit: () => void;
+  playPopupDismiss: () => void;
   playEmp: () => void;
   playWaveUp: () => void;
   playGameOver: () => void;
@@ -95,6 +96,12 @@ export function createAudioEngine(): AudioEngine {
   function playHit() {
     tone("sawtooth", 180, 48, 0.24, 0.2);
     tone("square", 110, 42, 0.19, 0.12, 0.02);
+    tone("triangle", 880, 1175, 0.08, 0.13, 0.03);
+    tone("sine", 1175, 1046, 0.11, 0.1, 0.09);
+  }
+
+  function playPopupDismiss() {
+    tone("triangle", 640, 420, 0.06, 0.09);
   }
 
   function playEmp() {
@@ -128,6 +135,7 @@ export function createAudioEngine(): AudioEngine {
     playRicochet,
     playGraze,
     playHit,
+    playPopupDismiss,
     playEmp,
     playWaveUp,
     playGameOver,

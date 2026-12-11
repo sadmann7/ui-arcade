@@ -13,6 +13,7 @@ import type { BulletPopoverView } from "@/components/popover-hell/bullet-popover
 import type { ConstellationArenaController } from "@/components/popover-hell/constellation-arena";
 
 import { registerPopoverHellWebMcp } from "@/lib/popover-hell/agent";
+import { ANNOYANCES } from "@/lib/popover-hell/annoyances";
 import { type AudioEngine, createAudioEngine } from "@/lib/popover-hell/audio";
 import {
   type ArenaSize,
@@ -20,6 +21,7 @@ import {
   createInitialGame,
   DEFAULT_ARENA_SIZE,
   type Direction,
+  dismissHitPopup as dismissHitPopupState,
   type GameEvent,
   type GameState,
   type LiveRect,
@@ -56,6 +58,7 @@ export interface UiSnapshot {
   elapsedMs: number;
   sparks: GameState["sparks"];
   empRing: GameState["empRing"];
+  hitPopups: GameState["hitPopups"];
   bullets: BulletPopoverView[];
 }
 
@@ -92,10 +95,12 @@ function toUiSnapshot(state: GameState): UiSnapshot {
     elapsedMs: state.elapsedMs,
     sparks: state.sparks,
     empRing: state.empRing,
+    hitPopups: state.hitPopups,
     bullets: state.bullets.map((bullet) => ({
       slot: bullet.slot,
       isActive: bullet.isActive,
       kind: bullet.kind,
+      annoyance: bullet.annoyance,
       side: bullet.side,
       width: bullet.width,
       height: bullet.height,
@@ -122,6 +127,14 @@ function readArenaSize(arenaEl: HTMLElement | null): ArenaSize {
     return { width: box.width, height: box.height };
   }
   return DEFAULT_ARENA_SIZE;
+}
+
+function isFocusInsideHitPopup(popupIds: number[]) {
+  const active = document.activeElement;
+  if (!(active instanceof HTMLElement)) return false;
+  return popupIds.some((id) =>
+    document.querySelector(`[data-hit-popup="${id}"]`)?.contains(active),
+  );
 }
 
 export function usePopoverHellGame({
@@ -232,8 +245,9 @@ export function usePopoverHellGame({
         case "hit":
           audio?.playHit();
           if (event.shields > 0) {
+            const label = ANNOYANCES[event.annoyance].name;
             announce(
-              `Shield hit! ${event.shields} ${event.shields === 1 ? "shield" : "shields"} remaining.`,
+              `${label} hit! ${event.shields} ${event.shields === 1 ? "shield" : "shields"} remaining.`,
               { priority: "assertive" },
             );
           }
@@ -346,6 +360,20 @@ export function usePopoverHellGame({
     announce(pressed ? "Sound on." : "Sound muted.");
   }
 
+  function onDismissHitPopup(popupId: number) {
+    const current = gameRef.current;
+    const next = dismissHitPopupState(current, popupId);
+    if (next === current) return;
+    const shouldRefocusShip = isFocusInsideHitPopup([popupId]);
+    if (isSoundOn) audioRef.current?.playPopupDismiss();
+    if (shouldRefocusShip) {
+      flushSync(() => commitGame(next));
+      getShipElement()?.focus();
+    } else {
+      commitGame(next);
+    }
+  }
+
   function onBulletElement(slot: number, el: HTMLDivElement | null) {
     if (el) {
       bulletElsRef.current.set(slot, el);
@@ -355,15 +383,25 @@ export function usePopoverHellGame({
   }
 
   const onFrameEvents = React.useEffectEvent(handleEvents);
+  const focusShip = React.useEffectEvent(() => {
+    getShipElement()?.focus();
+  });
 
   const onWindowKeyDown = React.useEffectEvent((event: KeyboardEvent) => {
     if (event.key !== "Escape") return;
-    const status = gameRef.current.status;
-    if (status === "playing") {
+    const current = gameRef.current;
+    if (current.status === "playing") {
       event.preventDefault();
+      event.stopPropagation();
+      const topPopup = current.hitPopups.at(-1);
+      if (topPopup) {
+        onDismissHitPopup(topPopup.id);
+        return;
+      }
       pause();
-    } else if (status === "paused") {
+    } else if (current.status === "paused") {
       event.preventDefault();
+      event.stopPropagation();
       resume();
     }
   });
@@ -383,10 +421,10 @@ export function usePopoverHellGame({
     function handleVisibilityChange() {
       onVisibilityChange();
     }
-    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown, true);
     document.addEventListener("visibilitychange", handleVisibilityChange);
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keydown", handleKeyDown, true);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       unregisterAgent();
       engine.dispose();
@@ -432,8 +470,21 @@ export function usePopoverHellGame({
       for (const [slot, el] of bulletElsRef.current.entries()) {
         if (hasMeasuredArena) {
           const box = el.getBoundingClientRect();
-          if (box.width > 0 && box.height > 0) {
-            bulletRects.set(slot, toArenaLocalRect(box, arenaBox));
+          const bullet = current.bullets[slot];
+          if (box.width > 0 && box.height > 0 && bullet) {
+            const local = toArenaLocalRect(box, arenaBox);
+            const cx = local.left + local.width / 2;
+            const cy = local.top + local.height / 2;
+            const halfW = bullet.width / 2;
+            const halfH = bullet.height / 2;
+            bulletRects.set(slot, {
+              left: cx - halfW,
+              top: cy - halfH,
+              right: cx + halfW,
+              bottom: cy + halfH,
+              width: bullet.width,
+              height: bullet.height,
+            });
           }
         }
         const domSide = el.getAttribute("data-side") as PopoverSide | null;
@@ -468,11 +519,28 @@ export function usePopoverHellGame({
         result.state.status !== current.status ||
         current.invulnMs > 0 !== result.state.invulnMs > 0 ||
         current.shakeMs > 0 !== result.state.shakeMs > 0 ||
+        current.hitPopups.length !== result.state.hitPopups.length ||
         now - lastUiSync >= 66;
+
+      const expiredIds = current.hitPopups
+        .filter(
+          (popup) =>
+            !result.state.hitPopups.some((next) => next.id === popup.id),
+        )
+        .map((popup) => popup.id);
+      const shouldRefocusShip =
+        result.state.status === "playing" &&
+        expiredIds.length > 0 &&
+        isFocusInsideHitPopup(expiredIds);
 
       if (needsImmediateSync) {
         lastUiSync = now;
-        setUi(toUiSnapshot(result.state));
+        if (shouldRefocusShip) {
+          flushSync(() => setUi(toUiSnapshot(result.state)));
+          focusShip();
+        } else {
+          setUi(toUiSnapshot(result.state));
+        }
       }
 
       if (result.events.length > 0) {
@@ -509,6 +577,7 @@ export function usePopoverHellGame({
     onLaunchKey,
     onPadDirection,
     onSoundChange,
+    onDismissHitPopup,
     onBulletElement,
   };
 }

@@ -201,7 +201,9 @@ describe("PopoverHell", () => {
       document.querySelectorAll('[data-slot="popover-content"][data-open]'),
     ).toHaveLength(0);
 
-    const playAgain = screen.getByRole("button", { name: "Play again" });
+    const playAgain = screen.getByRole("button", {
+      name: "Accept all cookies to continue",
+    });
     expect(dialog.contains(document.activeElement)).toBe(true);
     expect(document.activeElement).toBe(playAgain);
 
@@ -253,7 +255,9 @@ describe("PopoverHell", () => {
     });
     expect(dialog.contains(document.activeElement)).toBe(true);
 
-    await user.click(screen.getByRole("button", { name: "Play again" }));
+    await user.click(
+      screen.getByRole("button", { name: "Accept all cookies to continue" }),
+    );
     await act(async () => {
       await settle();
     });
@@ -592,7 +596,12 @@ describe("PopoverHell", () => {
 
     const components = agent
       .snapshot()
-      .filter((entry) => !entry.offPage && entry.component !== "more");
+      .filter(
+        (entry) =>
+          !entry.offPage &&
+          entry.component !== "more" &&
+          entry.component !== "closed",
+      );
     for (const entry of components) {
       expect(
         entry.label,
@@ -602,6 +611,7 @@ describe("PopoverHell", () => {
 
     const labels = components.map((entry) => entry.label);
     for (const expected of [
+      "How it works",
       "Constellation arena",
       "Start run",
       "Fire EMP",
@@ -816,5 +826,129 @@ describe("PopoverHell", () => {
       await new Promise((resolve) => setTimeout(resolve, 50));
     });
     expect(request).not.toHaveBeenCalled();
+  });
+
+  test("explains the game in plain words and moves API details into the How it works disclosure", async () => {
+    const user = userEvent.setup();
+    render(<PopoverHell seed={140} />);
+
+    expect(
+      screen.getByText(/Dodge the popups\. Your ship is the focused element\./),
+    ).toBeDefined();
+    expect(screen.queryByText(/document\.activeElement/)).toBeNull();
+
+    const trigger = screen.getByRole("button", { name: "How it works" });
+    await user.click(trigger);
+    expect(screen.getByText(/document\.activeElement/)).toBeDefined();
+    expect(screen.getByText(/spatialMove\(\)/)).toBeDefined();
+  });
+
+  test("renders hostile UI labels on bullet popovers and opens a dismissible popover on shield hit", async () => {
+    const user = userEvent.setup();
+    const shipPos = nodePositionInArena("C3", DEFAULT_ARENA_SIZE);
+    const base = startRun(141, DEFAULT_ARENA_SIZE);
+    const hitState = {
+      ...base,
+      shields: 3,
+      invulnMs: 0,
+      bullets: base.bullets.map((bullet, idx) =>
+        idx === 0
+          ? {
+              ...bullet,
+              isActive: true,
+              annoyance: "cookie" as const,
+              x: shipPos.x,
+              y: shipPos.y,
+              vx: 0,
+              vy: 0,
+            }
+          : bullet,
+      ),
+    };
+    render(<PopoverHell seed={141} initialState={hitState} />);
+
+    expect(document.body.textContent).toContain("Subscribe?");
+
+    const dismissButton = await screen.findByRole("button", {
+      name: "Accept all",
+    });
+    expect(screen.getByText("We value your privacy")).toBeDefined();
+    expect(said.some((msg) => msg.includes("Cookie banner hit!"))).toBe(true);
+
+    await user.click(dismissButton);
+    await act(async () => {
+      await settle();
+    });
+    expect(screen.queryByText("We value your privacy")).toBeNull();
+    expect(document.activeElement).toBe(waypoint("C3"));
+  });
+
+  test("dismisses an open hit popup on Escape without pausing, then pauses on the next Escape", async () => {
+    const user = userEvent.setup();
+    const shipPos = nodePositionInArena("C3", DEFAULT_ARENA_SIZE);
+    const base = startRun(142, DEFAULT_ARENA_SIZE);
+    const withPopup = {
+      ...base,
+      hitPopups: [
+        {
+          id: 9001,
+          annoyance: "cookie" as const,
+          x: shipPos.x,
+          y: shipPos.y,
+          ttlMs: 2000,
+          maxTtlMs: 2000,
+        },
+      ],
+    };
+    render(<PopoverHell seed={142} initialState={withPopup} />);
+    act(() => {
+      waypoint("C3").focus();
+    });
+
+    expect(screen.getByText("We value your privacy")).toBeDefined();
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByText("We value your privacy")).toBeNull();
+    expect(screen.queryByText("Run paused")).toBeNull();
+    expect(document.activeElement).toBe(waypoint("C3"));
+
+    await user.keyboard("{Escape}");
+    expect(screen.getByText("Run paused")).toBeDefined();
+  });
+
+  test("returns focus to the ship if a focused hit popup expires", async () => {
+    const shipPos = nodePositionInArena("C3", DEFAULT_ARENA_SIZE);
+    const base = startRun(143, DEFAULT_ARENA_SIZE);
+    const expiringPopup = {
+      ...base,
+      bullets: base.bullets.map((bullet) => ({
+        ...bullet,
+        isActive: false,
+        respawnDelayMs: 5000,
+      })),
+      hitPopups: [
+        {
+          id: 9002,
+          annoyance: "cookie" as const,
+          x: shipPos.x,
+          y: shipPos.y,
+          ttlMs: 40,
+          maxTtlMs: 2000,
+        },
+      ],
+    };
+    render(<PopoverHell seed={143} initialState={expiringPopup} />);
+
+    const dismissButton = screen.getByRole("button", { name: "Accept all" });
+    act(() => {
+      dismissButton.focus();
+    });
+    expect(document.activeElement).toBe(dismissButton);
+
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 140));
+    });
+    expect(screen.queryByText("We value your privacy")).toBeNull();
+    expect(document.activeElement).toBe(waypoint("C3"));
   });
 });
