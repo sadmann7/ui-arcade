@@ -36,10 +36,10 @@ export const experiments: Experiment[] = [
       "Tetris with toolbars, menubars and tab lists for pieces. A full row only clears once you arrow through every cell in it.",
   },
   {
-    slug: "popover-hell",
-    title: "Popover Bullet Hell",
+    slug: "popup-storm",
+    title: "Popup Storm",
     description:
-      "Bullet hell where your ship is document.activeElement moving via spatialMove(), every bullet is a top-layer Popover on a moving anchor, and Game Over is a modal AlertDialog.",
+      "Dodge cookie banners, newsletter prompts and “Are you sure?” popups. Your ship is the focused element, every popup is a real top-layer Popover, and three hits trap you in a modal.",
   },
   {
     slug: "slider-3d",

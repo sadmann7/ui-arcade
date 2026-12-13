@@ -3,7 +3,7 @@
 import type { VirtualAnchor } from "@ui-sdk/core";
 import type { RefObject } from "react";
 
-import type { UiSnapshot } from "@/hooks/popover-hell/use-popover-hell-game";
+import type { UiSnapshot } from "@/hooks/popup-storm/use-popup-storm-game";
 
 import {
   type Direction,
@@ -11,7 +11,7 @@ import {
   type SparkEffect,
   WAYPOINT_EDGES,
   WAYPOINTS,
-} from "@/lib/popover-hell/engine";
+} from "@/lib/popup-storm/engine";
 
 import { BulletPopover } from "./bullet-popover";
 import {
@@ -46,16 +46,16 @@ const HEADING_ROTATION: Record<Direction, string> = {
 };
 
 const NODE_TONE_CLASSES: Record<NodeTone, string> = {
-  ship: "z-20 scale-110 border-ring bg-(--hell-ship-deep) text-ring shadow-[0_0_0_2px_var(--color-ring),0_0_26px_color-mix(in_srgb,var(--color-ring)_75%,transparent)] focus:ring-2 focus:ring-(--hell-sky) focus:ring-offset-2 focus:ring-offset-(--hell-ring-offset) data-invuln:animate-pulse data-invuln:border-(--hell-sky) motion-reduce:data-invuln:animate-none",
-  core: "z-15 border-(--hell-core) bg-(--hell-core-deep) text-(--hell-core-soft) shadow-[0_0_20px_color-mix(in_srgb,var(--hell-core)_65%,transparent)] hover:scale-105",
+  ship: "z-20 scale-110 border-ring bg-(--storm-ship-deep) text-ring shadow-[0_0_0_2px_var(--color-ring),0_0_26px_color-mix(in_srgb,var(--color-ring)_75%,transparent)] focus:ring-2 focus:ring-(--storm-sky) focus:ring-offset-2 focus:ring-offset-(--storm-ring-offset) data-invuln:animate-pulse data-invuln:border-(--storm-sky) motion-reduce:data-invuln:animate-none",
+  core: "z-15 border-(--storm-core) bg-(--storm-core-deep) text-(--storm-core-soft) shadow-[0_0_20px_color-mix(in_srgb,var(--storm-core)_65%,transparent)] hover:scale-105",
   idle: "border-primary/25 bg-card/85 text-muted-foreground hover:border-primary/70 hover:text-foreground focus:border-ring focus:text-ring",
 };
 
 const SPARK_TONE_CLASSES: Record<SparkEffect["tone"], string> = {
-  core: "text-(--hell-core)",
-  emp: "text-(--hell-sky)",
+  core: "text-(--storm-core)",
+  emp: "text-(--storm-sky)",
   hit: "text-destructive",
-  graze: "text-(--hell-graze)",
+  graze: "text-(--storm-graze)",
 };
 
 function getNodeLabel(label: string, isShip: boolean, isCore: boolean) {
@@ -126,7 +126,7 @@ export function ArenaBoard({
                 y1={prev.ny * 600}
                 x2={point.nx * 1000}
                 y2={point.ny * 600}
-                className="stroke-(--hell-sky)"
+                className="stroke-(--storm-sky)"
                 strokeOpacity={opacity * 0.55}
                 strokeWidth={4 + opacity * 4}
                 strokeLinecap="round"
@@ -146,7 +146,7 @@ export function ArenaBoard({
                 cy={prev.ny * 600}
                 r={7 + opacity * 3}
                 fill="none"
-                className="stroke-(--hell-sky)"
+                className="stroke-(--storm-sky)"
                 strokeOpacity={opacity * 0.65}
                 strokeWidth="1.8"
               />
@@ -167,7 +167,7 @@ export function ArenaBoard({
         </span>
         <span>
           TARGET CORE:{" "}
-          <strong className="text-(--hell-core)">Node {ui.coreNodeId}</strong>
+          <strong className="text-(--storm-core)">Node {ui.coreNodeId}</strong>
         </span>
         <span className="hidden tabular-nums sm:inline">
           TIME {formatSurvivalTime(ui.elapsedMs)}
@@ -225,11 +225,11 @@ export function ArenaBoard({
                 <span className="relative flex flex-col items-center justify-center">
                   <span
                     aria-hidden="true"
-                    className="size-3 rotate-45 border border-(--hell-core-pale) bg-(--hell-core) shadow-[0_0_10px_var(--hell-core)] sm:size-3.5"
+                    className="size-3 rotate-45 border border-(--storm-core-pale) bg-(--storm-core) shadow-[0_0_10px_var(--storm-core)] sm:size-3.5"
                   />
                   <span
                     aria-hidden="true"
-                    className="absolute -bottom-4 rounded-[2px] bg-background/90 px-1 font-mono text-[9px] leading-3 font-semibold text-(--hell-core-soft) sm:-bottom-5"
+                    className="absolute -bottom-4 rounded-[2px] bg-background/90 px-1 font-mono text-[9px] leading-3 font-semibold text-(--storm-core-soft) sm:-bottom-5"
                   >
                     CORE
                   </span>
@@ -255,7 +255,7 @@ export function ArenaBoard({
               height: `${empRingScale}px`,
               opacity: ui.empRing.ttlMs / ui.empRing.maxTtlMs,
             }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-(--hell-sky) bg-(--hell-sky)/12 shadow-[0_0_28px_color-mix(in_srgb,var(--hell-sky)_65%,transparent)]"
+            className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-(--storm-sky) bg-(--storm-sky)/12 shadow-[0_0_28px_color-mix(in_srgb,var(--storm-sky)_65%,transparent)]"
           />
         ) : null}
         {ui.sparks.map((spark) => (

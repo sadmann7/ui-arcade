@@ -10,9 +10,9 @@ import {
 } from "@ui-sdk/react/alert-dialog";
 import Link from "next/link";
 
-import type { UiSnapshot } from "@/hooks/popover-hell/use-popover-hell-game";
+import type { UiSnapshot } from "@/hooks/popup-storm/use-popup-storm-game";
 
-import { formatSurvivalTime } from "@/lib/popover-hell/engine";
+import { formatSurvivalTime } from "@/lib/popup-storm/engine";
 
 interface GameOverDialogProps {
   ui: UiSnapshot;

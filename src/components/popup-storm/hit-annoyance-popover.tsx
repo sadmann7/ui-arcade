@@ -13,9 +13,9 @@ import {
 } from "@ui-sdk/react/popover";
 import * as React from "react";
 
-import type { HitAnnoyance } from "@/lib/popover-hell/engine";
+import type { HitAnnoyance } from "@/lib/popup-storm/engine";
 
-import { type AnnoyanceKind, ANNOYANCES } from "@/lib/popover-hell/annoyances";
+import { type AnnoyanceKind, ANNOYANCES } from "@/lib/popup-storm/annoyances";
 
 interface HitAnnoyancePopoverProps {
   popup: HitAnnoyance;
