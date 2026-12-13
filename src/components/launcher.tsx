@@ -177,7 +177,7 @@ export function Launcher({ experiments }: LauncherProps) {
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 pt-6 pb-10 sm:gap-10 sm:px-8 sm:pt-8">
         <header className="flex items-center justify-between gap-6 border-b border-border pb-5">
           <div className="flex items-center gap-4">
-            <h1 className="flex h-[26px] items-center text-[14px] sm:text-[21px]">
+            <h1 className="flex items-center">
               <Logo />
             </h1>
             <span
