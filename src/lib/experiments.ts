@@ -6,6 +6,12 @@ export interface Experiment {
 
 export const experiments: Experiment[] = [
   {
+    slug: "calendar-sweeper",
+    title: "Calendar Sweeper",
+    description:
+      "Clear your calendar in a date picker. Hidden meetings are the mines, every open day counts the busy days around it, and the board runs across months you page with the arrows.",
+  },
+  {
     slug: "containment-breach",
     title: "Containment Breach",
     description:

@@ -38,7 +38,75 @@ const gridSnakeBody: [number, number, string][] = [
   [8, 2, "#ffd048"],
 ];
 
+const calendarSweeperDays = [
+  "ooo1c1o",
+  "o12cc2o",
+  "o2Mc1oo",
+  "o1c2Moo",
+  "oo1c1oo",
+];
+
+const calendarSweeperInk: Record<string, string> = {
+  "1": "#2f5fd0",
+  "2": "#23804f",
+};
+
 export const previews: Record<string, Preview> = {
+  "calendar-sweeper": {
+    surface: "#f2ede2",
+    behavior: "Calendar · Range · Unavailable dates",
+    art: (
+      <svg viewBox="0 0 104 80">
+        <rect x="2" y="0" width="100" height="6" fill={ink} />
+        {calendarSweeperDays.flatMap((row, y) =>
+          row.split("").map((cell, x) => {
+            const left = 2 + x * 14.5;
+            const top = 10 + y * 14;
+            const isClosed = cell === "c" || cell === "M";
+            return (
+              <g key={`${x}-${y}`}>
+                <rect
+                  x={left}
+                  y={top}
+                  width="12.5"
+                  height="12"
+                  fill={isClosed ? "#fffdf8" : "#e2dac8"}
+                  stroke={isClosed ? "#cfc4ae" : "none"}
+                />
+                {calendarSweeperInk[cell] ? (
+                  <rect
+                    x={left + 4.25}
+                    y={top + 3.5}
+                    width="4"
+                    height="5"
+                    fill={calendarSweeperInk[cell]}
+                  />
+                ) : null}
+                {cell === "M" ? (
+                  <rect
+                    x={left + 1.5}
+                    y={top + 4}
+                    width="9.5"
+                    height="4"
+                    fill={red}
+                    transform={`rotate(-10 ${left + 6.25} ${top + 6})`}
+                  />
+                ) : null}
+              </g>
+            );
+          }),
+        )}
+        <circle
+          cx="9.25"
+          cy="16"
+          r="6.5"
+          fill="none"
+          stroke={red}
+          strokeWidth="1.6"
+        />
+      </svg>
+    ),
+  },
   "containment-breach": {
     surface: red,
     behavior: "Switch · Slider · Agent bridge · OTP",
