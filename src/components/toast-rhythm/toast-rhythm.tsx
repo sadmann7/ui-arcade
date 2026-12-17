@@ -494,9 +494,8 @@ export function ToastRhythm() {
       <div
         ref={stageRef}
         tabIndex={-1}
-        role="application"
-        aria-label="Toast Rhythm"
-        aria-roledescription="rhythm game"
+        role={status === "playing" ? "application" : undefined}
+        aria-label={status === "playing" ? "Toast Rhythm" : undefined}
         className="relative flex min-h-0 flex-1 flex-col items-center outline-none"
         style={{ "--pulse": 0 } as React.CSSProperties}
       >
