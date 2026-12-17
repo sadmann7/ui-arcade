@@ -32,6 +32,7 @@ import {
 import {
   busyCount,
   createBoard,
+  freeDayCount,
   type Game,
   isOnBoard,
   meetingsLeft,
@@ -76,8 +77,25 @@ const css = `
 }
 `;
 
+const MIN_FREE_LEFT = 6;
+const MAX_DEALS = 20;
+
 function newGame(level: LevelId, today: string, seed: number) {
-  return startGame(createBoard({ level: levelOf(level), today, seed }));
+  let game = startGame(createBoard({ level: levelOf(level), today, seed }));
+  for (
+    let deal = 1;
+    deal < MAX_DEALS && freeDaysLeft(game) < MIN_FREE_LEFT;
+    deal++
+  ) {
+    game = startGame(
+      createBoard({ level: levelOf(level), today, seed: seed + deal }),
+    );
+  }
+  return game;
+}
+
+function freeDaysLeft(game: Game) {
+  return freeDayCount(game.board) - game.opened.size;
 }
 
 function subscribeNothing() {
@@ -445,7 +463,12 @@ export function CalendarSweeper({ today, seed }: CalendarSweeperProps) {
           month={shownMonth}
           onMonthChange={(next, details) => {
             setMonth(next);
-            setGame({ ...game, waves: new Map() });
+            if (details.reason !== "item-press") {
+              setGame((prev) => {
+                const current = prev ?? firstGame;
+                return current && { ...current, waves: new Map() };
+              });
+            }
             if (details.reason !== "imperative") sound.play("page");
           }}
           min={board.first}
@@ -570,7 +593,7 @@ export function CalendarSweeper({ today, seed }: CalendarSweeperProps) {
             <li>
               {level.hasFreeWeekends
                 ? "Weekends never hold meetings, so they start open along with today."
-                : "Only today and the days around it start open, and weekends can hold meetings too."}{" "}
+                : "Today starts open and opens outward from there, and weekends can hold meetings too."}{" "}
               Open a meeting and you are double-booked.
             </li>
             <li>

@@ -135,6 +135,28 @@ it("spreads full-time across three months you page with the arrows", async () =>
   ).toBeTruthy();
 });
 
+it("deals a fresh board on a level switch after paging to another month", async () => {
+  const user = userEvent.setup();
+  render(<CalendarSweeper today="2026-12-17" seed={1} />);
+  await user.click(screen.getByRole("radio", { name: "Full-time" }));
+  await user.click(screen.getByRole("button", { name: "Next month" }));
+  await user.click(screen.getByRole("radio", { name: "Part-time" }));
+  expect(
+    screen.queryByRole("navigation", { name: "Months on the board" }),
+  ).toBeNull();
+  expect(
+    screen.getByRole("heading", { level: 2, name: "December 2026" }),
+  ).toBeTruthy();
+});
+
+it("never deals a part-time board that is nearly solved", () => {
+  for (let seed = 1; seed <= 60; seed++) {
+    render(<CalendarSweeper today="2026-12-17" seed={seed} />);
+    expect(closedDays().length).toBeGreaterThanOrEqual(10);
+    cleanup();
+  }
+});
+
 it("mutes and unmutes the sound", async () => {
   const user = userEvent.setup();
   render(<CalendarSweeper today="2026-12-17" seed={1} />);
