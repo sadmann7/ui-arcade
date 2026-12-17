@@ -149,6 +149,16 @@ it("deals a fresh board on a level switch after paging to another month", async 
   ).toBeTruthy();
 });
 
+it("opens a new game with its cascade after paging", async () => {
+  const user = userEvent.setup();
+  const { container } = render(<CalendarSweeper today="2026-12-17" seed={1} />);
+  await user.click(screen.getByRole("radio", { name: "Full-time" }));
+  await user.click(screen.getByRole("button", { name: "Next month" }));
+  expect(container.querySelector("[data-fresh]")).toBeNull();
+  await user.click(screen.getByRole("button", { name: "New game" }));
+  expect(container.querySelector("[data-fresh]")).not.toBeNull();
+});
+
 it("never deals a part-time board that is nearly solved", () => {
   for (let seed = 1; seed <= 60; seed++) {
     render(<CalendarSweeper today="2026-12-17" seed={seed} />);

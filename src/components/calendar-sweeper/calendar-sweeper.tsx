@@ -463,12 +463,12 @@ export function CalendarSweeper({ today, seed }: CalendarSweeperProps) {
           month={shownMonth}
           onMonthChange={(next, details) => {
             setMonth(next);
-            if (details.reason !== "item-press") {
-              setGame((prev) => {
-                const current = prev ?? firstGame;
-                return current && { ...current, waves: new Map() };
-              });
-            }
+            setGame((prev) => {
+              const current = prev ?? firstGame;
+              return current === game && current
+                ? { ...current, waves: new Map() }
+                : prev;
+            });
             if (details.reason !== "imperative") sound.play("page");
           }}
           min={board.first}
