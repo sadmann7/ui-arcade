@@ -99,9 +99,7 @@ function laneOf(untilHit: number, isReducedMotion: boolean) {
 }
 
 export function ToastRhythm() {
-  const [toaster] = React.useState(() =>
-    createToaster<React.ReactNode>({ duration: Infinity }),
-  );
+  const [toaster] = React.useState(() => createToaster({ duration: Infinity }));
   const [sound] = React.useState(createSound);
   const [bestScore] = React.useState(createBestScore);
   const [notes] = React.useState(notesOf);
@@ -120,6 +118,7 @@ export function ToastRhythm() {
   const [status, setShownStatus] = React.useState<Status>("ready");
   const [tally, setTally] = React.useState<Tally>(EMPTY);
   const [hasFailed, setHasFailed] = React.useState(false);
+  const [isNewBest, setIsNewBest] = React.useState(false);
   const [feedback, setFeedback] = React.useState<Feedback | null>(null);
   const [section, setSection] = React.useState(sections[0]?.name ?? "");
   const statusRef = React.useRef<Status>("ready");
@@ -237,6 +236,7 @@ export function ToastRhythm() {
       sound.stop();
       sound.play(failed ? "fail" : "clear");
       toaster.dismiss();
+      setIsNewBest(final.score > bestScore.get());
       bestScore.record(final.score);
       const points = `${final.score.toLocaleString("en-US")} points`;
       announce(
@@ -366,17 +366,18 @@ export function ToastRhythm() {
     function onKeyDown(event: KeyboardEvent) {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (statusRef.current !== "playing") return;
+      if (PAUSE_KEYS.has(event.key)) {
+        event.preventDefault();
+        event.stopPropagation();
+        pause();
+        return;
+      }
       const target = event.target;
       const isFree =
         target === document.body ||
         target === document.documentElement ||
-        target === stageRef.current;
-      if (PAUSE_KEYS.has(event.key)) {
-        if (!isFree && event.key === "Escape") return;
-        event.preventDefault();
-        pause();
-        return;
-      }
+        target === stageRef.current ||
+        (target instanceof Element && target.matches('[data-slot="toast"]'));
       if (!isFree && (event.key === " " || event.key === "Enter")) return;
       const kind: NoteKind | null = ACTION_KEYS.has(event.key)
         ? "action"
@@ -392,8 +393,9 @@ export function ToastRhythm() {
       settle(judgment, kind);
       toaster.dismiss(judgment.note.id);
     }
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    // Capture, so Escape pauses before a focused toast's own Escape dismisses it.
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => document.removeEventListener("keydown", onKeyDown, true);
   }, [pause, settle, sound, toaster]);
 
   const onToast = React.useCallback(
@@ -492,7 +494,9 @@ export function ToastRhythm() {
       <div
         ref={stageRef}
         tabIndex={-1}
-        aria-label="Toast Rhythm stage"
+        role="application"
+        aria-label="Toast Rhythm"
+        aria-roledescription="rhythm game"
         className="relative flex min-h-0 flex-1 flex-col items-center outline-none"
         style={{ "--pulse": 0 } as React.CSSProperties}
       >
@@ -571,6 +575,7 @@ export function ToastRhythm() {
             tally={tally}
             hasFailed={hasFailed}
             best={shownBest}
+            isNewBest={isNewBest}
             buttonRef={panelButtonRef}
             onRestart={start}
             onShare={async () => {

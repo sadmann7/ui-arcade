@@ -79,8 +79,11 @@ it("shows each note as a real toast before its beat, then judges the key press",
   expect(screen.getByText("Score").nextElementSibling?.textContent).toBe("300");
 
   advanceTo(startedAt + second.time + 0.01);
-  fireEvent.click(within(region).getByRole("button", { name: /Dismiss/ }));
-  expect(screen.getByText("Score").nextElementSibling?.textContent).toBe("500");
+  const spam = within(region).getByRole("listitem", {
+    name: "Rate your experience?",
+  });
+  fireEvent.click(within(spam).getByRole("button", { name: /Dismiss/ }));
+  expect(screen.getByText("Score").nextElementSibling?.textContent).toBe("600");
 });
 
 it("buries the player once eight toasts go unanswered", () => {
@@ -98,9 +101,15 @@ it("buries the player once eight toasts go unanswered", () => {
   );
 });
 
-it("pauses on Escape and resumes where it left off", () => {
-  start();
-  fireEvent.keyDown(document.body, { key: "Escape" });
+it("pauses on Escape, even from a focused toast, and resumes", () => {
+  if (!first) throw new Error("The song has no notes.");
+  const startedAt = start();
+  advanceTo(startedAt + first.time - LEAD + 0.02);
+  const toast = within(
+    screen.getByRole("region", { name: "Notifications" }),
+  ).getByRole("listitem");
+  toast.focus();
+  fireEvent.keyDown(toast, { key: "Escape" });
   expect(screen.getByRole("button", { name: "Resume" })).toBe(
     document.activeElement,
   );

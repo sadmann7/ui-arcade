@@ -132,7 +132,8 @@ export function createGame(notes: readonly Note[]) {
       let oldest: Note | undefined;
       for (const id of pending) {
         const note = byId.get(id);
-        if (note && (!oldest || note.time < oldest.time)) oldest = note;
+        if (!note || now - note.time > WINDOWS.good) continue;
+        if (!oldest || note.time < oldest.time) oldest = note;
       }
       if (!oldest || oldest.time - now > EARLY) return null;
       return judge(oldest, kind, now);

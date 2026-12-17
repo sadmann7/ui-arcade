@@ -65,6 +65,15 @@ it("misses a note once its window passes", () => {
   expect(game.isFinished()).toBe(true);
 });
 
+it("skips a note that is already past its window", () => {
+  const game = createGame(notesAt(2, 2.3));
+  game.spawn(10);
+  expect(game.press("swipe", 2.3 - 0.07)).toMatchObject({
+    note: { id: "n1" },
+    grade: "great",
+  });
+});
+
 it("judges a toast pressed directly, once", () => {
   const game = createGame(notesAt(2, 3));
   game.spawn(10);

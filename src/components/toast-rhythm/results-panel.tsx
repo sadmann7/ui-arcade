@@ -11,6 +11,7 @@ interface ResultsPanelProps {
   tally: Tally;
   hasFailed: boolean;
   best: number;
+  isNewBest: boolean;
   buttonRef: React.Ref<HTMLButtonElement>;
   onRestart: () => void;
   onShare: () => Promise<ShareResult>;
@@ -27,13 +28,13 @@ export function ResultsPanel({
   tally,
   hasFailed,
   best,
+  isNewBest,
   buttonRef,
   onRestart,
   onShare,
 }: ResultsPanelProps) {
   const [shared, setShared] = React.useState<ShareResult | null>(null);
   const rank = rankOf(tally, hasFailed);
-  const isBest = tally.score > 0 && tally.score >= best;
   const rows = [
     ["Perfect", tally.perfect],
     ["Great", tally.great],
@@ -73,7 +74,7 @@ export function ResultsPanel({
       <p className="mt-4 text-4xl font-semibold tracking-[-0.03em] text-white tabular-nums">
         {tally.score.toLocaleString("en-US")}
         <span className="ml-2 text-sm font-normal tracking-normal text-white/60">
-          {isBest ? "New best" : `Best ${best.toLocaleString("en-US")}`}
+          {isNewBest ? "New best" : `Best ${best.toLocaleString("en-US")}`}
         </span>
       </p>
       <dl className="mt-4 grid grid-cols-3 gap-x-3 gap-y-2 text-xs">

@@ -22,6 +22,10 @@ export interface Sound {
   close: () => void;
 }
 
+function seconds() {
+  return performance.now() / 1000;
+}
+
 function readMuted() {
   try {
     return localStorage.getItem(STORAGE_KEY) === "true";
@@ -79,10 +83,6 @@ export function createSound(): Sound {
   function muted() {
     isMuted ??= readMuted();
     return isMuted;
-  }
-
-  function seconds() {
-    return performance.now() / 1000;
   }
 
   function latency() {
@@ -217,7 +217,7 @@ export function createSound(): Sound {
         try {
           context = new AudioContext({ latencyHint: "interactive" });
           master = context.createGain();
-          master.gain.value = muted() ? 0 : 0.8;
+          master.gain.value = muted() ? 0 : 0.65;
           master.connect(context.destination);
         } catch {
           context = null;
@@ -249,7 +249,7 @@ export function createSound(): Sound {
         master.gain.cancelScheduledValues(at);
         master.gain.setValueAtTime(0, at);
         const next = context.createGain();
-        next.gain.value = muted() ? 0 : 0.8;
+        next.gain.value = muted() ? 0 : 0.65;
         next.connect(context.destination);
         master.disconnect();
         master = next;
@@ -320,7 +320,7 @@ export function createSound(): Sound {
     setMuted(next) {
       isMuted = next;
       if (context && master) {
-        master.gain.setValueAtTime(next ? 0 : 0.8, context.currentTime);
+        master.gain.setValueAtTime(next ? 0 : 0.65, context.currentTime);
       }
       try {
         localStorage.setItem(STORAGE_KEY, String(next));
