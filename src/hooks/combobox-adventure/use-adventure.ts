@@ -82,6 +82,8 @@ export function useAdventure({ onCue }: { onCue: (cue: Cue) => void }) {
     for (const command of saved)
       restored = advance(restored, command).adventure;
     adventureRef.current = restored;
+    // localStorage is only readable after hydration, so the save loads here.
+    // oxlint-disable-next-line react/set-state-in-effect
     setAdventure(restored);
   }, []);
 

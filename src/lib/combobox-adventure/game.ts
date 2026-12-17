@@ -164,6 +164,8 @@ const stopwords = new Set([
   "please",
 ]);
 
+const lookFillers = new Set(["at", "in", "inside", "into", "under", "around"]);
+
 const prepositions = new Set([
   "to",
   "with",
@@ -359,7 +361,9 @@ function parse(input: string): Parsed {
   if (!verb) return { unknown: first };
   let rest = tokens.slice(1);
   if (verb === "look" && rest.length > 0) {
-    return parse(["examine", ...rest.filter((t) => t !== "at")].join(" "));
+    const looked = rest.filter((token) => !lookFillers.has(token));
+    if (looked.length === 0) return { verb, object: "", target: "" };
+    return parse(["examine", ...looked].join(" "));
   }
   if (first === "pick" || first === "put" || first === "turn") {
     rest = rest.filter((token) => token !== "up" && token !== "down");
@@ -369,7 +373,10 @@ function parse(input: string): Parsed {
   }
   if (verb === "go") {
     const way = rest.filter((token) => token !== "to");
-    const named = way.length === 1 ? directionSynonyms[way[0] ?? ""] : null;
+    const named =
+      way.length === 1 || way.at(-1) === "stairs"
+        ? directionSynonyms[way[0] ?? ""]
+        : null;
     if (named) return { direction: named };
     if (way.join(" ") === "stairs")
       return { verb, object: "stairs", target: "" };
@@ -580,7 +587,7 @@ function act(
       nope("Use what?");
       return "nope";
     }
-    return use(state, id, say, nope);
+    return applyUse(state, id, say, nope);
   }
 
   if (!id) {
@@ -680,7 +687,9 @@ function act(
     case "unlock":
       return unlock(state, id, say, nope);
     case "fill":
-      return fill(state, id, say, nope);
+      return target === "lamp"
+        ? fill(state, "lamp", say, nope)
+        : fill(state, id, say, nope);
     case "light":
       return light(state, id, say, nope);
     case "wind":
@@ -800,6 +809,9 @@ function give(
   say: Say,
   nope: Nope,
 ): Cue | void {
+  if (creatures.includes(id) && target && !creatures.includes(target)) {
+    return give(state, target, id, say, nope);
+  }
   if (creatures.includes(id) && !target) {
     nope(
       id === "gull"
@@ -992,7 +1004,9 @@ function wedge(
   say: Say,
   nope: Nope,
 ): Cue | void {
-  if (id === "oar" && !target) return wedge(state, "door", "oar", say, nope);
+  if (id === "oar" && (!target || target === "door")) {
+    return wedge(state, "door", "oar", say, nope);
+  }
   if (id !== "door") {
     nope("There's nothing there to wedge.");
     return "nope";
@@ -1068,7 +1082,12 @@ function call(state: GameState, name: string, say: Say, nope: Nope): Cue {
   return "nope";
 }
 
-function use(state: GameState, id: ThingId, say: Say, nope: Nope): Cue | void {
+function applyUse(
+  state: GameState,
+  id: ThingId,
+  say: Say,
+  nope: Nope,
+): Cue | void {
   const { room } = state;
   if (id === "key" && room === "yard")
     return unlock(state, "padlock", say, nope);
@@ -1096,6 +1115,12 @@ function use(state: GameState, id: ThingId, say: Say, nope: Nope): Cue | void {
 export function hint(state: GameState) {
   const { flags } = state;
   const has = (id: ThingId) => isCarried(state, id);
+  const leftAt = (id: ThingId, home: RoomId) => {
+    const location = state.locations[id];
+    return location !== home && location in rooms
+      ? `You left the ${things[id].word} at the ${rooms[location as RoomId].place}.`
+      : null;
+  };
   if (!flags.hasReadNote) {
     return "Wren left a note on the mooring post at the jetty. Start by reading it.";
   }
@@ -1103,13 +1128,15 @@ export function hint(state: GameState) {
     if (has("sprat"))
       return "The gull on the cliff path might trade for that sprat.";
     return flags.isTinOpen
-      ? "There's a sprat in the bait tin. Gulls love a sprat."
+      ? (leftAt("sprat", "jetty") ??
+          "There's a sprat in the bait tin. Gulls love a sprat.")
       : "The gull won't move for nothing. What does the boat have that a gull would want?";
   }
   if (!flags.isStoreUnlocked) {
     return has("key")
       ? "The key fits the padlock on the store, in the yard."
-      : "The key is in the gull's nest now. Take it.";
+      : (leftAt("key", "path") ??
+          "The key is in the gull's nest now. Take it.");
   }
   if (!flags.isCanFull && !flags.isLampFilled) {
     return "The lamp needs oil. Take the can in the store and fill it from the drum.";

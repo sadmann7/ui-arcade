@@ -124,4 +124,32 @@ describe("combobox adventure", () => {
     const { state } = play(["n", "n", "e"]);
     expect(state.room).toBe("yard");
   });
+
+  it("understands looser phrasing", () => {
+    const atJetty = play(["look around"]).said.join(" ");
+    expect(atJetty).toContain("Stone steps climb");
+    const { state } = play([
+      "open tin",
+      "take sprat",
+      "north",
+      "feed gull with sprat",
+    ]);
+    expect(state.flags.isGullGone).toBe(true);
+  });
+
+  it("points hints at where things were left", () => {
+    const { state } = play([
+      "read note",
+      "open tin",
+      "take sprat",
+      "north",
+      "give sprat",
+      "take key",
+      "north",
+      "drop key",
+    ]);
+    expect(run(state, "hint").turn.lines[0]).toBe(
+      "You left the key at the yard.",
+    );
+  });
 });

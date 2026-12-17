@@ -47,7 +47,7 @@ export function ComboboxAdventure() {
     sound.isMuted,
     () => false,
   );
-  const [command] = React.useState(() => createComboboxController<string>());
+  const [command] = React.useState(() => createComboboxController());
   const isReducedMotion = useReducedMotion();
   const { state, entries, submit, restart } = useAdventure({
     onCue: sound.play,
@@ -168,7 +168,10 @@ export function ComboboxAdventure() {
               moves={state.moves}
               words={wordCount}
               hasSecret={flags.isCatNamed}
-              onRestart={restart}
+              onRestart={() => {
+                restart();
+                command.focus();
+              }}
             />
           ) : null}
         </section>

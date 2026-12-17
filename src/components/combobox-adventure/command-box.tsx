@@ -21,7 +21,7 @@ import { wordStyles } from "./word-styles";
 
 interface CommandBoxProps {
   state: GameState;
-  controller: ComboboxController<string>;
+  controller: ComboboxController;
   onSubmit: (command: string) => void;
   onPick: () => void;
 }
@@ -60,7 +60,7 @@ export function CommandBox({
   }
 
   return (
-    <Combobox<string>
+    <Combobox
       controller={controller}
       value={null}
       onValueChange={(value, details) => {
@@ -80,7 +80,11 @@ export function CommandBox({
       }}
       query={query}
       onQueryChange={(next, details) => {
-        if (details.reason === "item-press") return;
+        if (
+          details.reason !== "input-change" &&
+          details.reason !== "clear-press"
+        )
+          return;
         setQuery(next);
       }}
       open={isOpen}

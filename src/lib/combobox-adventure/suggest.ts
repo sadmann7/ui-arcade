@@ -2,8 +2,8 @@ import {
   exitsOf,
   inScope,
   isTakeable,
-  type VerbWord,
   verbFor,
+  type VerbWord,
   verbWords,
 } from "./game";
 import { type GameState, rooms, type ThingId, things } from "./world";

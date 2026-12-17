@@ -50,6 +50,41 @@ function readMuted() {
   }
 }
 
+function tone(ctx: AudioContext, out: AudioNode, at: number, note: Note) {
+  const [offset, pitch, volume, length] = note;
+  const start = at + offset;
+  const osc = ctx.createOscillator();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(pitch, start);
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.linearRampToValueAtTime(volume, start + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+  osc.connect(gain).connect(out);
+  osc.start(start);
+  osc.stop(start + length + 0.02);
+}
+
+function step(ctx: AudioContext, out: AudioNode, at: number) {
+  const length = Math.floor(ctx.sampleRate * 0.08);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const channel = buffer.getChannelData(0);
+  for (let index = 0; index < length; index++) {
+    channel[index] = (Math.random() * 2 - 1) * (1 - index / length);
+  }
+  for (const offset of [0, 0.14]) {
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 700;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.12;
+    source.connect(filter).connect(gain).connect(out);
+    source.start(at + offset);
+  }
+}
+
 export function createSound(): Sound {
   let context: AudioContext | null = null;
   let output: GainNode | null = null;
@@ -59,41 +94,6 @@ export function createSound(): Sound {
   function muted() {
     isMuted ??= readMuted();
     return isMuted;
-  }
-
-  function tone(ctx: AudioContext, out: AudioNode, at: number, note: Note) {
-    const [offset, pitch, volume, length] = note;
-    const start = at + offset;
-    const osc = ctx.createOscillator();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(pitch, start);
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(volume, start + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
-    osc.connect(gain).connect(out);
-    osc.start(start);
-    osc.stop(start + length + 0.02);
-  }
-
-  function step(ctx: AudioContext, out: AudioNode, at: number) {
-    const length = Math.floor(ctx.sampleRate * 0.08);
-    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-    const channel = buffer.getChannelData(0);
-    for (let index = 0; index < length; index++) {
-      channel[index] = (Math.random() * 2 - 1) * (1 - index / length);
-    }
-    for (const offset of [0, 0.14]) {
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-      const filter = ctx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.value = 700;
-      const gain = ctx.createGain();
-      gain.gain.value = 0.12;
-      source.connect(filter).connect(gain).connect(out);
-      source.start(at + offset);
-    }
   }
 
   return {

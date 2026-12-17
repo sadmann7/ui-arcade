@@ -52,7 +52,7 @@ describe("suggest ranking", () => {
     for (const command of ["take oar", "take note"]) {
       state = run(state, command).state;
     }
-    state = { ...state, known: [...state.known, "open", "tin"] };
+    state = { ...state, known: [...state.known, "open", "tin", "oar"] };
     expect(suggest(state, "open ")[0]?.value).toBe("open tin");
     expect(suggest(state, "drop ").map((item) => item.value)).toEqual([
       "drop note",
