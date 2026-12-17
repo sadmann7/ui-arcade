@@ -135,6 +135,9 @@ describe("combobox adventure", () => {
       "feed gull with sprat",
     ]);
     expect(state.flags.isGullGone).toBe(true);
+    const upTop = walkthrough.slice(0, walkthrough.indexOf("fill lamp"));
+    const poured = play([...upTop, "pour oil into lamp"]).state;
+    expect(poured.flags.isLampFilled).toBe(true);
   });
 
   it("points hints at where things were left", () => {
@@ -151,5 +154,13 @@ describe("combobox adventure", () => {
     expect(run(state, "hint").turn.lines[0]).toBe(
       "You left the key at the yard.",
     );
+    const toStore = walkthrough.slice(0, walkthrough.indexOf("fill can"));
+    const can = play([...toStore, "take can", "west", "drop can"]).state;
+    expect(run(can, "hint").turn.lines[0]).toBe(
+      "You left the can at the yard.",
+    );
+    const unwound = walkthrough.filter((step) => step !== "wind clock");
+    const crank = play([...unwound, "drop crank"]).state;
+    expect(run(crank, "hint").turn.lines[0]).toContain("You left the crank");
   });
 });

@@ -568,6 +568,9 @@ function act(
     return move(state, exit.direction, say, nope);
   }
   if (verb === "call") return call(state, command.object, say, nope);
+  if (verb === "fill" && command.target === "lamp") {
+    return fill(state, "lamp", say, nope);
+  }
 
   const resolved = resolve(state, command.object);
   if (resolved.kind === "absent") {
@@ -687,9 +690,7 @@ function act(
     case "unlock":
       return unlock(state, id, say, nope);
     case "fill":
-      return target === "lamp"
-        ? fill(state, "lamp", say, nope)
-        : fill(state, id, say, nope);
+      return fill(state, id, say, nope);
     case "light":
       return light(state, id, say, nope);
     case "wind":
@@ -1115,7 +1116,7 @@ function applyUse(
 export function hint(state: GameState) {
   const { flags } = state;
   const has = (id: ThingId) => isCarried(state, id);
-  const leftAt = (id: ThingId, home: RoomId) => {
+  const leftAt = (id: ThingId, home?: RoomId) => {
     const location = state.locations[id];
     return location !== home && location in rooms
       ? `You left the ${things[id].word} at the ${rooms[location as RoomId].place}.`
@@ -1129,7 +1130,7 @@ export function hint(state: GameState) {
       return "The gull on the cliff path might trade for that sprat.";
     return flags.isTinOpen
       ? (leftAt("sprat", "jetty") ??
-          "There's a sprat in the bait tin. Gulls love a sprat.")
+          "The sprat is at the jetty. Gulls love a sprat.")
       : "The gull won't move for nothing. What does the boat have that a gull would want?";
   }
   if (!flags.isStoreUnlocked) {
@@ -1139,14 +1140,25 @@ export function hint(state: GameState) {
           "The key is in the gull's nest now. Take it.");
   }
   if (!flags.isCanFull && !flags.isLampFilled) {
-    return "The lamp needs oil. Take the can in the store and fill it from the drum.";
+    return (
+      leftAt("can", "store") ??
+      "The lamp needs oil. Take the can in the store and fill it from the drum."
+    );
   }
-  if (!flags.isLampFilled) return "Carry the oil up to the lamp and fill it.";
+  if (!flags.isLampFilled) {
+    return leftAt("can") ?? "Carry the oil up to the lamp and fill it.";
+  }
   if (!has("matches") && !flags.isLampLit) {
-    return "You'll need a flame. Wren's coat in the cottage rattles when you look at it.";
+    return (
+      leftAt("matches") ??
+      "You'll need a flame. Wren's coat in the cottage rattles when you look at it."
+    );
   }
   if (!flags.isDoorWedged && !flags.isLampLit) {
-    return "The gallery door will blow out any match. Wren's logbook says what to do, and the boat has something long.";
+    const oar = has("oar") ? null : leftAt("oar", "jetty");
+    return oar
+      ? `The gallery door will blow out any match. ${oar}`
+      : "The gallery door will blow out any match. Wren's logbook says what to do, and the boat has something long.";
   }
   if (!flags.isLampLit) return "Light the lamp.";
   if (!flags.areCurtainsOpen)
@@ -1154,7 +1166,8 @@ export function hint(state: GameState) {
   if (!flags.isClockWound) {
     return has("crank")
       ? "Wind the clock in the tower base with the crank."
-      : "The clock in the tower base needs a crank. Wren keeps one by her stove.";
+      : (leftAt("crank", "cottage") ??
+          "The clock in the tower base needs a crank. Wren keeps one by her stove.");
   }
   if (!flags.isCatNamed) {
     return "The light is turning. If you want more: the cat in the cottage has a name, and Wren's logbook knows it.";

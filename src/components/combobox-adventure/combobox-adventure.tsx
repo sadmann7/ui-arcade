@@ -170,7 +170,9 @@ export function ComboboxAdventure() {
               hasSecret={flags.isCatNamed}
               onRestart={() => {
                 restart();
-                command.focus();
+                if (window.matchMedia("(pointer: fine)").matches) {
+                  command.focus();
+                }
               }}
             />
           ) : null}
