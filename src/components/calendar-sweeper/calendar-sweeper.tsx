@@ -351,7 +351,7 @@ export function CalendarSweeper({ today, seed }: CalendarSweeperProps) {
       <header className="sticky top-0 z-10 flex h-12 shrink-0 items-center gap-3 border-b border-[#d8cfbd] bg-[#f2ede2]/95 px-3 backdrop-blur sm:px-5">
         <Link
           href="/"
-          className="shrink-0 text-sm text-[#6b6253] hover:text-[#26221b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#26221b]"
+          className="-m-2 shrink-0 p-2 text-sm text-[#6b6253] hover:text-[#26221b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#26221b]"
         >
           <span aria-hidden="true">←</span>
           <span className="sr-only sm:not-sr-only sm:ml-1.5">
@@ -443,7 +443,7 @@ export function CalendarSweeper({ today, seed }: CalendarSweeperProps) {
           >
             New game
           </Button>
-          <p className="text-[13px] text-[#6b6253] max-sm:w-full">
+          <p className="text-[13px] leading-snug text-[#6b6253] max-sm:w-full">
             {level.summary}
           </p>
         </div>
