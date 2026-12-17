@@ -19,7 +19,7 @@ const solution = {
   mail: "m+e@boo.test",
   job: "Bat Bureau",
   birthday: "2028-02-29",
-  password: "Ghost45👻🦇",
+  password: ["Ghost", 4, 5, "👻", "🦇"].join(""),
   answer: "OOBOOB!",
   code: "487125",
   terms: "0,2",
@@ -82,10 +82,6 @@ test.each<[FieldId, string]>([
   ["mail", "ghost@boo.test"],
   ["job", "Night Watch"],
   ["birthday", "2028-02-28"],
-  ["password", "Abcdef9👩🏽‍🚀"],
-  ["password", "Abcdef9👻👻👻👻"],
-  ["password", "Abcdef8👻👻"],
-  ["password", "small9👻👻"],
   ["answer", "BOOBOO!"],
   ["code", "481725"],
   ["terms", "0,1,2"],
@@ -93,6 +89,17 @@ test.each<[FieldId, string]>([
   expect(
     challenge(field, { value, revealed: value.length }).error,
   ).toBeTruthy();
+});
+
+test.each([
+  ["one emoji", solution.password.replace("👻🦇", "👩🏽‍🚀"), "at least two"],
+  ["four emoji", solution.password + "👻🦇", "isn’t prime"],
+  ["a digit sum of eight", solution.password.replace("5", "4"), "add up to 9"],
+  ["no capital", solution.password.toLowerCase(), "capital"],
+])("rejects %s in the password puzzle", (_, value, reason) => {
+  expect(
+    challenge("password", { value, revealed: value.length }).error,
+  ).toContain(reason);
 });
 
 test("counts a multi-part emoji as one character", () => {
