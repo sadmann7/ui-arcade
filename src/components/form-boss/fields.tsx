@@ -62,7 +62,7 @@ export function Challenge({ field, fight, onChange }: ChallengeProps) {
     return (
       <div className={styles.sealed}>
         <span>✓ {labels[field]} accepted</span>
-        <span>−{damage} HP</span>
+        <span className="self-center whitespace-nowrap">−{damage} HP</span>
       </div>
     );
   }
