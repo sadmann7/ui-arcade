@@ -6,6 +6,12 @@ export interface Experiment {
 
 export const experiments: Experiment[] = [
   {
+    slug: "combobox-adventure",
+    title: "Combobox Adventure",
+    description:
+      "A short text adventure played entirely through a combobox. Its suggestions are the words you know, your satchel is a multi-select, and one word is never suggested.",
+  },
+  {
     slug: "containment-breach",
     title: "Containment Breach",
     description:
