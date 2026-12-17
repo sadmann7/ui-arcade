@@ -138,6 +138,11 @@ describe("combobox adventure", () => {
     const upTop = walkthrough.slice(0, walkthrough.indexOf("fill lamp"));
     const poured = play([...upTop, "pour oil into lamp"]).state;
     expect(poured.flags.isLampFilled).toBe(true);
+    const intoTank = play([...upTop, "pour oil into tank"]).state;
+    expect(intoTank.flags.isLampFilled).toBe(true);
+    const toStore = walkthrough.slice(0, walkthrough.indexOf("fill can"));
+    const inStore = play([...toStore, "pour oil into lamp"]).state;
+    expect(inStore.flags.isLampFilled).toBe(false);
   });
 
   it("points hints at where things were left", () => {

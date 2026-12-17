@@ -568,7 +568,9 @@ function act(
     return move(state, exit.direction, say, nope);
   }
   if (verb === "call") return call(state, command.object, say, nope);
-  if (verb === "fill" && command.target === "lamp") {
+  const targetResolved = resolve(state, command.target);
+  const target = targetResolved.kind === "thing" ? targetResolved.id : null;
+  if (verb === "fill" && target === "lamp") {
     return fill(state, "lamp", say, nope);
   }
 
@@ -582,8 +584,6 @@ function act(
     return "nope";
   }
   const id = resolved.kind === "thing" ? resolved.id : null;
-  const targetResolved = resolve(state, command.target);
-  const target = targetResolved.kind === "thing" ? targetResolved.id : null;
 
   if (verb === "use") {
     if (!id) {

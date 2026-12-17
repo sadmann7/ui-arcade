@@ -53,6 +53,7 @@ export function ComboboxAdventure() {
     onCue: sound.play,
   });
   const scrollerRef = React.useRef<HTMLDivElement>(null);
+  const storyRef = React.useRef<HTMLElement>(null);
   const lastId = entries.at(-1)?.id;
   const { flags } = state;
 
@@ -157,8 +158,10 @@ export function ComboboxAdventure() {
         className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain"
       >
         <section
+          ref={storyRef}
           aria-label="Story"
-          className="mx-auto flex max-w-[40rem] flex-col gap-6 px-4 pt-8 pb-10 font-[family-name:var(--font-story)] text-[19px] leading-[1.6] text-[#d9d3c4] sm:px-6 sm:text-[20px]"
+          tabIndex={-1}
+          className="mx-auto flex max-w-[40rem] flex-col gap-6 px-4 pt-8 pb-10 font-[family-name:var(--font-story)] text-[19px] leading-[1.6] text-[#d9d3c4] outline-none sm:px-6 sm:text-[20px]"
         >
           {entries.map((entry) => (
             <StoryEntry key={entry.id} entry={entry} />
@@ -172,6 +175,8 @@ export function ComboboxAdventure() {
                 restart();
                 if (window.matchMedia("(pointer: fine)").matches) {
                   command.focus();
+                } else {
+                  storyRef.current?.focus({ preventScroll: true });
                 }
               }}
             />
