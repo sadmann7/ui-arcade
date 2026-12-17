@@ -48,8 +48,8 @@ it("builds a command one suggested word at a time", async () => {
   await user.click(command());
   await user.keyboard("re{Enter}");
   expect(command()).toHaveProperty("value", "read ");
-  expect(screen.getByRole("option", { name: /read note/ }).id).toBe(
-    command().getAttribute("aria-activedescendant"),
+  expect(command().getAttribute("aria-activedescendant")).toMatch(
+    /read%20note$/,
   );
   await user.keyboard("{Enter}");
   expect(command()).toHaveProperty("value", "");

@@ -42,7 +42,7 @@ export const previews: Record<string, Preview> = {
   "combobox-adventure": {
     surface: "#0a0e13",
     isOutlined: true,
-    behavior: "Combobox · Multi-select chips · Live region",
+    behavior: "Combobox · Chips · Live region",
     art: (
       <svg viewBox="0 0 104 80">
         <rect x="64" y="4" width="10" height="22" fill="#2a3644" />

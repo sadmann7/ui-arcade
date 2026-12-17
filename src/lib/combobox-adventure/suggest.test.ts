@@ -45,3 +45,18 @@ describe("suggest", () => {
     expect(suggest(state, "call m")).toEqual([]);
   });
 });
+
+describe("suggest ranking", () => {
+  it("puts things that fit the verb first", () => {
+    let state = createGame();
+    for (const command of ["take oar", "take note"]) {
+      state = run(state, command).state;
+    }
+    state = { ...state, known: [...state.known, "open", "tin"] };
+    expect(suggest(state, "open ")[0]?.value).toBe("open tin");
+    expect(suggest(state, "drop ").map((item) => item.value)).toEqual([
+      "drop note",
+      "drop oar",
+    ]);
+  });
+});

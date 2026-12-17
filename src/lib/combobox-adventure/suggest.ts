@@ -1,5 +1,12 @@
-import { exitsOf, inScope, type VerbWord, verbFor, verbWords } from "./game";
-import { type GameState, rooms, things } from "./world";
+import {
+  exitsOf,
+  inScope,
+  isTakeable,
+  type VerbWord,
+  verbFor,
+  verbWords,
+} from "./game";
+import { type GameState, rooms, type ThingId, things } from "./world";
 
 export type SuggestionKind = "verb" | "exit" | "thing" | "name";
 
@@ -12,6 +19,18 @@ export interface Suggestion {
 }
 
 const objectless = new Set<string>(["look", "hint", "help"]);
+
+const fits: Partial<Record<VerbWord, ThingId[]>> = {
+  read: ["note", "logbook", "key"],
+  open: ["tin", "curtains", "padlock", "coat", "door", "clock"],
+  close: ["door", "curtains"],
+  give: ["sprat"],
+  unlock: ["padlock", "store"],
+  fill: ["can", "lamp", "drum"],
+  light: ["lamp", "matches"],
+  wind: ["clock", "weight", "crank"],
+  wedge: ["door", "oar"],
+};
 
 const verbDetails: Record<VerbWord, string> = {
   look: "around",
@@ -70,7 +89,15 @@ export function suggest(state: GameState, query: string): Suggestion[] {
       .filter(matches);
   }
   const prefix = verbWords.includes(verb as VerbWord) ? verb : tokens[0];
+  const carried = (id: ThingId) => state.locations[id] === "carried";
+  const rank = (id: ThingId) => {
+    if (verb === "take") return carried(id) ? 2 : isTakeable(state, id) ? 0 : 1;
+    const fit = fits[verb as VerbWord]?.indexOf(id) ?? -1;
+    return fit === -1 ? 10 + (carried(id) ? 1 : 0) : fit;
+  };
   return scope
+    .filter((id) => verb !== "drop" || carried(id))
+    .sort((a, b) => rank(a) - rank(b))
     .map((id): Suggestion => ({
       value: `${prefix} ${things[id].word}`,
       word: things[id].word,
