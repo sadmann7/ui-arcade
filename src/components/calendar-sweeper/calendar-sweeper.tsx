@@ -104,6 +104,7 @@ interface CalendarSweeperProps {
 export function CalendarSweeper({ today, seed }: CalendarSweeperProps) {
   const [levelId, setLevelId] = React.useState<LevelId>("part-time");
   const [tool, setTool] = React.useState<Tool>("open");
+  const [picked, setPicked] = React.useState<CalendarValue>(null);
   const clientToday = React.useSyncExternalStore(
     subscribeNothing,
     todayDate,
@@ -189,7 +190,7 @@ export function CalendarSweeper({ today, seed }: CalendarSweeperProps) {
   const mode =
     tool === "open" ? "single" : tool === "mark" ? "multiple" : "range";
   const value: CalendarValue =
-    tool === "mark" && isPlaying ? [...game.marked].sort() : null;
+    tool === "mark" ? [...game.marked].sort() : picked;
 
   function isUnavailable(date: string) {
     if (!game || !isOnBoard(game.board, date)) return false;
@@ -215,7 +216,7 @@ export function CalendarSweeper({ today, seed }: CalendarSweeperProps) {
     if (next.status === "won") {
       setEndedAt(time);
       sound.play("win");
-      const seconds = Math.max(1, Math.round((time - started) / 1000));
+      const seconds = Math.max(1, Math.floor((time - started) / 1000));
       const isBest = bestStore.record(levelId, seconds);
       const text = `Calendar cleared in ${formatTime(seconds)}${isBest ? ", a new best" : ""}.`;
       setMessage(text);
@@ -268,23 +269,31 @@ export function CalendarSweeper({ today, seed }: CalendarSweeperProps) {
   }
 
   function onValueChange(next: CalendarValue, details: { cancel: () => void }) {
-    details.cancel();
-    if (!game || !isPlaying) return;
+    if (!game || !isPlaying) {
+      details.cancel();
+      return;
+    }
     if (tool === "open" && typeof next === "string") {
+      setPicked(next);
       open(next);
+    } else if (tool === "sweep" && Array.isArray(next) && next.length === 2) {
+      setPicked(next);
+      sweep(next[0], next[1]);
     } else if (tool === "mark" && Array.isArray(next)) {
       const changed =
         next.find((date) => !game.marked.has(date)) ??
         [...game.marked].find((date) => !next.includes(date));
-      if (changed) mark(changed);
-    } else if (tool === "sweep" && Array.isArray(next) && next.length === 2) {
-      sweep(next[0], next[1]);
+      if (changed && toggleMark(game, changed) !== game) mark(changed);
+      else details.cancel();
+    } else {
+      details.cancel();
     }
   }
 
   function restart(nextLevel: LevelId = levelId) {
     const fresh = newGame(nextLevel, today ?? todayDate(), Date.now());
     setGame(fresh);
+    setPicked(null);
     setStartedAt(null);
     setEndedAt(null);
     setNow(0);
@@ -512,7 +521,11 @@ export function CalendarSweeper({ today, seed }: CalendarSweeperProps) {
         <SegmentedControl
           aria-label="Tool"
           value={tool}
-          onValueChange={(next) => next && setTool(next)}
+          onValueChange={(next) => {
+            if (!next) return;
+            setTool(next);
+            setPicked(null);
+          }}
           className="relative grid grid-cols-3 rounded-[8px] border border-[#d8cfbd] bg-[#e9e2d3] p-1"
         >
           <SegmentedControlIndicator className="absolute top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) h-(--segmented-control-indicator-height) w-(--segmented-control-indicator-width) rounded-[6px] bg-[#fffdf8] shadow-[0_1px_0_#d8cfbd] motion-safe:transition-[left,width] motion-safe:duration-200" />

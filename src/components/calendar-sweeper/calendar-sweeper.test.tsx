@@ -74,7 +74,10 @@ it("opens with Enter and marks with M from the calendar's own focus", async () =
   await user.keyboard("m");
   expect(day(date).getAttribute("aria-label")).toMatch(/, marked busy$/);
   expect(said.at(-1)).toMatch(/^Marked .*\. 5 meetings left\.$/);
-  expect(screen.getByText("Meetings left").nextSibling).toBeNull();
+  expect(
+    screen.getByText("Meetings left").closest("div")?.querySelector("dd")
+      ?.textContent,
+  ).toBe("5");
 
   await user.keyboard("{Enter}");
   expect(day(date).getAttribute("aria-label")).toMatch(/, marked busy$/);
