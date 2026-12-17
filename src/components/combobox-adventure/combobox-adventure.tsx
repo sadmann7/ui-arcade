@@ -155,7 +155,7 @@ export function ComboboxAdventure() {
 
       <div
         ref={scrollerRef}
-        className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#f3b955]/70"
       >
         <section
           ref={storyRef}

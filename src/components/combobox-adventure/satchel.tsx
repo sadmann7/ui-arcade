@@ -61,7 +61,7 @@ export function Satchel({ state, onSubmit }: SatchelProps) {
         <ComboboxLabel className="mt-2 w-14 shrink-0 font-mono text-[11px] leading-4 tracking-[0.12em] text-[#8b96a3] uppercase">
           Satchel
         </ComboboxLabel>
-        <ComboboxChips className="flex min-h-9 min-w-0 flex-1 flex-wrap items-center gap-1.5">
+        <ComboboxChips className="-my-px flex min-h-9 min-w-0 flex-1 flex-wrap items-center gap-1.5 rounded-[4px] border border-transparent px-1 focus-within:border-[#f3b955]/70">
           <ComboboxValue>
             {(value) =>
               (value.value as ThingId[]).map((id, index) => (
@@ -108,7 +108,7 @@ export function Satchel({ state, onSubmit }: SatchelProps) {
         sideOffset={8}
         className="z-10 flex max-h-[min(18rem,var(--available-height))] w-[min(20rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[4px] border border-[#2a3644] bg-[#10161d] shadow-[0_-16px_48px_rgba(0,0,0,0.55)] transition-[opacity,translate] duration-150 ease-out data-ending-style:translate-y-1 data-ending-style:opacity-0 data-starting-style:translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none"
       >
-        <ComboboxEmpty className="px-3 py-2.5 font-mono text-sm leading-5 text-[#a9b3bf]">
+        <ComboboxEmpty className="px-3 py-2.5 font-mono text-sm leading-5 text-[#a9b3bf] empty:p-0">
           Nothing here you can carry.
         </ComboboxEmpty>
         <ComboboxList className="overflow-y-auto overscroll-contain py-1">

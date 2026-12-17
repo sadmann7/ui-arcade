@@ -159,7 +159,7 @@ export function CommandBox({
         sideOffset={8}
         className="z-10 flex max-h-[min(22rem,var(--available-height))] w-(--anchor-width) flex-col overflow-hidden rounded-[4px] border border-[#2a3644] bg-[#10161d] shadow-[0_-16px_48px_rgba(0,0,0,0.55)] transition-[opacity,translate] duration-150 ease-out data-ending-style:translate-y-1 data-ending-style:opacity-0 data-starting-style:translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none"
       >
-        <ComboboxEmpty className="px-3 py-2.5 font-mono text-sm leading-5 text-[#a9b3bf]">
+        <ComboboxEmpty className="px-3 py-2.5 font-mono text-sm leading-5 text-[#a9b3bf] empty:p-0">
           No word you know fits. Press Enter to try it anyway.
         </ComboboxEmpty>
         <ComboboxList className="overflow-y-auto overscroll-contain py-1">
