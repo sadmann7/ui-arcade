@@ -196,6 +196,10 @@ export const css = `
     transition-property: opacity, border-color, box-shadow;
   }
 
+  [data-toast-rhythm] .toast-rhythm-note[data-ending-style][data-result]:not([data-result="miss"]):not([data-kind="swipe"]) {
+    scale: 1;
+  }
+
   [data-toast-rhythm] .toast-rhythm-pop {
     animation: none;
   }

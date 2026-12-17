@@ -203,6 +203,7 @@ export function ToastRhythm() {
       toaster({
         id: note.id,
         title: message.title,
+        description: note.kind === "action" ? message.action : "Swipe away",
         data,
         action:
           note.kind === "action"
@@ -296,6 +297,12 @@ export function ToastRhythm() {
         settle(judgment);
         toaster.dismiss(judgment.note.id);
       }
+      for (const id of toastsRef.current.keys()) {
+        const note = notesById.get(id);
+        if (note && !game.isPending(id) && now - note.time > 0.4) {
+          toaster.dismiss(id);
+        }
+      }
       paint(now);
       if (game.hasFailed()) {
         finish(true);
@@ -309,7 +316,7 @@ export function ToastRhythm() {
     }
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [status, finish, paint, settle, show, sound, toaster]);
+  }, [status, finish, notesById, paint, settle, show, sound, toaster]);
 
   React.useEffect(() => {
     if (status === "playing") {
@@ -428,7 +435,7 @@ export function ToastRhythm() {
       <header className="relative z-10 flex h-12 shrink-0 items-center gap-3 border-b border-white/10 bg-[#0b0c14]/80 px-3 backdrop-blur sm:px-4">
         <Link
           href="/"
-          className="shrink-0 text-sm text-[#c9cbe0] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="-m-2 inline-flex min-h-10 min-w-10 shrink-0 items-center p-2 text-sm text-[#c9cbe0] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           <span aria-hidden="true">←</span>
           <span className="sr-only sm:not-sr-only sm:ml-1.5">
@@ -587,7 +594,7 @@ export function ToastRhythm() {
             }}
           />
         ) : null}
-        {status === "playing" || status === "paused" ? (
+        {status === "playing" ? (
           <div aria-hidden="true" className="toast-rhythm-now" />
         ) : null}
         <ToastRegion
@@ -599,7 +606,14 @@ export function ToastRhythm() {
           aria-label="Notifications"
           inert={status !== "playing"}
         >
-          {(item) => <NoteToast item={item} onToast={onToast} onBar={onBar} />}
+          {(item) => (
+            <NoteToast
+              item={item}
+              onToast={onToast}
+              onBar={onBar}
+              onPress={onTouchHit}
+            />
+          )}
         </ToastRegion>
       </div>
       <footer

@@ -1,17 +1,17 @@
 "use client";
 
-import type * as React from "react";
-
 import {
   Toast,
   ToastAction,
   ToastClose,
   type ToastData,
+  ToastDescription,
   ToastTitle,
 } from "@ui-sdk/react/toast";
+import * as React from "react";
 
 import type { Message } from "@/lib/toast-rhythm/messages";
-import type { Note } from "@/lib/toast-rhythm/song";
+import type { Note, NoteKind } from "@/lib/toast-rhythm/song";
 
 export interface NoteData {
   note: Note;
@@ -32,11 +32,39 @@ interface NoteToastProps {
   item: ToastData<React.ReactNode>;
   onToast: (id: string, element: HTMLElement | null) => void;
   onBar: (id: string, element: HTMLElement | null) => void;
+  onPress: (id: string, kind: NoteKind) => void;
 }
 
-export function NoteToast({ item, onToast, onBar }: NoteToastProps) {
+const SWIPE_START = 24;
+
+export function NoteToast({ item, onToast, onBar, onPress }: NoteToastProps) {
   const { note, message } = item.data as NoteData;
   const isAction = note.kind === "action";
+  const dragRef = React.useRef<{ id: number; x: number; y: number } | null>(
+    null,
+  );
+
+  function onPointerDown(event: React.PointerEvent<HTMLLIElement>) {
+    dragRef.current = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+    };
+  }
+
+  function onPointerMove(event: React.PointerEvent<HTMLLIElement>) {
+    const drag = dragRef.current;
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (dx < SWIPE_START && dy > -SWIPE_START) return;
+    dragRef.current = null;
+    onPress(note.id, "swipe");
+  }
+
+  function onPointerEnd() {
+    dragRef.current = null;
+  }
 
   return (
     <Toast
@@ -46,6 +74,10 @@ export function NoteToast({ item, onToast, onBar }: NoteToastProps) {
       }}
       data-kind={note.kind}
       className="toast-rhythm-note"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerEnd}
+      onPointerCancel={onPointerEnd}
     >
       <span
         aria-hidden="true"
@@ -63,11 +95,20 @@ export function NoteToast({ item, onToast, onBar }: NoteToastProps) {
           <span className="text-white/35">· now</span>
         </p>
         <ToastTitle className="truncate text-[14px] leading-5 font-semibold text-white sm:text-[15px]" />
+        <ToastDescription className="sr-only" />
       </div>
       {isAction ? (
-        <ToastAction className="toast-rhythm-button" data-kind="action" />
+        <ToastAction
+          className="toast-rhythm-button"
+          data-kind="action"
+          onPointerDown={() => onPress(note.id, "action")}
+        />
       ) : (
-        <ToastClose className="toast-rhythm-button" data-kind="swipe">
+        <ToastClose
+          className="toast-rhythm-button"
+          data-kind="swipe"
+          onPointerDown={() => onPress(note.id, "swipe")}
+        >
           Dismiss
           <span aria-hidden="true" className="toast-rhythm-chevron">
             ›
