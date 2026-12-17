@@ -30,6 +30,12 @@ export const experiments: Experiment[] = [
       "Snake swims through a spreadsheet. Every cell it covers turns into a glowing character, so the body reads as a heat map.",
   },
   {
+    slug: "kanban-push",
+    title: "Kanban Push",
+    description:
+      "Push cards into Done across 12 kanban puzzles. Work around blocked cards, locked columns and WIP limits to finish on par.",
+  },
+  {
     slug: "menu-tetris",
     title: "Menu Tetris",
     description:
