@@ -172,10 +172,7 @@ export function startGame(board: Board): Game {
   flood(board, opened, marked, waves, board.today, 0);
   if (board.hasFreeWeekends) {
     for (const date of daysOf(board.first, board.last)) {
-      if (isWeekend(date) && !opened.has(date)) {
-        opened.add(date);
-        waves.set(date, 0);
-      }
+      if (isWeekend(date)) flood(board, opened, marked, waves, date, 0);
     }
   }
   return settle({

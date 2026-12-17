@@ -13,9 +13,9 @@ const partTime: Level = {
   id: "part-time",
   label: "Part-time",
   months: 1,
-  meetings: 6,
-  hasFreeWeekends: true,
-  summary: "One month, six meetings, weekends off.",
+  meetings: 4,
+  hasFreeWeekends: false,
+  summary: "One month, four meetings, a quick warm-up.",
 };
 
 export const levels: Level[] = [
@@ -24,9 +24,9 @@ export const levels: Level[] = [
     id: "full-time",
     label: "Full-time",
     months: 3,
-    meetings: 18,
+    meetings: 20,
     hasFreeWeekends: true,
-    summary: "A quarter, eighteen meetings, weekends off.",
+    summary: "A quarter, twenty meetings, weekends off.",
   },
   {
     id: "overtime",

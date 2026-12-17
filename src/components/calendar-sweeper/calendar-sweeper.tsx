@@ -445,6 +445,7 @@ export function CalendarSweeper({ today, seed }: CalendarSweeperProps) {
           month={shownMonth}
           onMonthChange={(next, details) => {
             setMonth(next);
+            setGame({ ...game, waves: new Map() });
             if (details.reason !== "imperative") sound.play("page");
           }}
           min={board.first}
@@ -569,7 +570,7 @@ export function CalendarSweeper({ today, seed }: CalendarSweeperProps) {
             <li>
               {level.hasFreeWeekends
                 ? "Weekends never hold meetings, so they start open along with today."
-                : "Only today starts open: on overtime, weekends can hold meetings too."}{" "}
+                : "Only today and the days around it start open, and weekends can hold meetings too."}{" "}
               Open a meeting and you are double-booked.
             </li>
             <li>
@@ -577,8 +578,8 @@ export function CalendarSweeper({ today, seed }: CalendarSweeperProps) {
               the tool, and M marks a day busy.
             </li>
             <li>
-              Sweep opens every unmarked day in a range at once. Right-click or
-              long-press also marks.
+              Sweep opens every unmarked day in a range at once. Right-click
+              marks a day busy too.
             </li>
           </ul>
         </section>

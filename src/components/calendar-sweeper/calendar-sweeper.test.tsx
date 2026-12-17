@@ -73,11 +73,11 @@ it("opens with Enter and marks with M from the calendar's own focus", async () =
   act(() => target.focus());
   await user.keyboard("m");
   expect(day(date).getAttribute("aria-label")).toMatch(/, marked busy$/);
-  expect(said.at(-1)).toMatch(/^Marked .*\. 5 meetings left\.$/);
+  expect(said.at(-1)).toMatch(/^Marked .*\. 3 meetings left\.$/);
   expect(
     screen.getByText("Meetings left").closest("div")?.querySelector("dd")
       ?.textContent,
-  ).toBe("5");
+  ).toBe("3");
 
   await user.keyboard("{Enter}");
   expect(day(date).getAttribute("aria-label")).toMatch(/, marked busy$/);
@@ -103,7 +103,7 @@ it("ends the game on a meeting and keeps the calendar browsable", async () => {
 
   await user.click(screen.getByRole("button", { name: "New game" }));
   expect(document.querySelector("[data-kind='hit']")).toBeNull();
-  expect(said.at(-1)).toMatch(/^New part-time calendar: 6 meetings hidden/);
+  expect(said.at(-1)).toMatch(/^New part-time calendar: 4 meetings hidden/);
 });
 
 it("sweeps a range of days at once", async () => {
