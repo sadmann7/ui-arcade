@@ -155,6 +155,10 @@
   outline-color: #6d43bd;
 }
 
+.panel h2:focus-visible {
+  outline: none;
+}
+
 .phase {
   font: 700 13px/18px var(--font-mono);
   text-transform: uppercase;
