@@ -60,6 +60,71 @@ export const previews: Record<string, Preview> = {
       </svg>
     ),
   },
+  "combobox-adventure": {
+    surface: "#0a0e13",
+    isOutlined: true,
+    behavior: "Combobox · Chips · Live region",
+    art: (
+      <svg viewBox="0 0 104 80">
+        <rect x="64" y="4" width="10" height="22" fill="#2a3644" />
+        <rect x="62" y="2" width="14" height="6" fill={amber} />
+        <path d="M76 5 104 -6V16Z" fill={amber} fillOpacity="0.25" />
+        <rect
+          x="4"
+          y="16"
+          width="70"
+          height="32"
+          fill="#10161d"
+          stroke="#2a3644"
+          strokeWidth="1.5"
+        />
+        <rect x="4" y="20" width="70" height="9" fill="#1b2530" />
+        <rect x="9" y="23" width="16" height="3" fill="#8b96a3" />
+        <rect x="28" y="23" width="18" height="3" fill={amber} />
+        <rect x="9" y="33" width="16" height="3" fill="#8b96a3" />
+        <rect x="28" y="33" width="12" height="3" fill={amber} />
+        <rect x="9" y="41" width="16" height="3" fill="#8b96a3" />
+        <rect x="28" y="41" width="22" height="3" fill={amber} />
+        <rect
+          x="4"
+          y="54"
+          width="96"
+          height="14"
+          fill="#0b1016"
+          stroke={amber}
+          strokeWidth="1.5"
+        />
+        <path
+          d="M9 58 12 61 9 64"
+          fill="none"
+          stroke={amber}
+          strokeWidth="1.5"
+        />
+        <rect x="16" y="59" width="22" height="4" fill="#e9e2d2" />
+        <rect x="39" y="57" width="1.5" height="8" fill="#e9e2d2" />
+        <rect
+          x="4"
+          y="72"
+          width="22"
+          height="7"
+          fill={amber}
+          fillOpacity="0.2"
+          stroke={amber}
+          strokeOpacity="0.5"
+        />
+        <rect
+          x="29"
+          y="72"
+          width="16"
+          height="7"
+          fill={amber}
+          fillOpacity="0.2"
+          stroke={amber}
+          strokeOpacity="0.5"
+        />
+      </svg>
+    ),
+  },
   "containment-breach": {
     surface: red,
     behavior: "Switch · Slider · Agent bridge · OTP",
@@ -235,6 +300,36 @@ export const previews: Record<string, Preview> = {
       </svg>
     ),
   },
+  "kanban-push": {
+    surface: "#e4fa77",
+    behavior: "Kanban · Card transfer · Grid focus",
+    art: (
+      <svg viewBox="0 0 104 80" fill={ink}>
+        <path d="M2 5h30v6H2zm35 0h30v6H37zm35 0h30v6H72z" />
+        <rect x="2" y="17" width="30" height="24" rx="3" />
+        <rect x="37" y="48" width="30" height="24" rx="3" />
+        <path d="M8 23h18v4H8zm0 8h12v4H8z" fill={amber} />
+        <path d="M43 54h18v4H43zm0 8h12v4H43z" fill={violet} />
+        <path
+          d="M40 29h21m-8-8 8 8-8 8"
+          stroke={ink}
+          strokeWidth="4"
+          fill="none"
+        />
+        <rect
+          x="74"
+          y="18"
+          width="26"
+          height="22"
+          rx="3"
+          stroke={ink}
+          strokeWidth="3"
+          strokeDasharray="4 3"
+          fill="none"
+        />
+      </svg>
+    ),
+  },
   "slider-3d": {
     surface: amber,
     behavior: "Slider · Raycaster",
@@ -346,6 +441,43 @@ export const previews: Record<string, Preview> = {
           <rect x="42" y="67" width="1.5" height="13" />
           <rect x="70" y="67" width="1.5" height="13" />
         </g>
+      </svg>
+    ),
+  },
+  "toast-rhythm": {
+    surface: violet,
+    behavior: "Toast · Swipe · Live region",
+    art: (
+      <svg viewBox="0 0 104 80">
+        {[
+          [4, 0.9, sky],
+          [30, 0.55, red],
+          [56, 0.15, sky],
+        ].map(([y, left, accent]) => (
+          <g key={String(y)} transform={`translate(0 ${String(y)})`}>
+            <rect x="6" y="0" width="92" height="20" rx="6" fill={ink} />
+            <rect x="11" y="5" width="10" height="10" rx="3" fill={amber} />
+            <rect x="25" y="6" width="34" height="3" fill="#ede4d3" />
+            <rect x="25" y="11" width="22" height="3" fill="#6b6478" />
+            <rect
+              x="70"
+              y="5"
+              width="22"
+              height="10"
+              rx="5"
+              fill={accent === red ? "none" : String(accent)}
+              stroke={String(accent)}
+              strokeWidth="1.5"
+            />
+            <rect
+              x="11"
+              y="17"
+              width={81 * Number(left)}
+              height="1.5"
+              fill={String(accent)}
+            />
+          </g>
+        ))}
       </svg>
     ),
   },

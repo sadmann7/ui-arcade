@@ -12,6 +12,12 @@ export const experiments: Experiment[] = [
       "Ride accordion panels, squash spikes and collect gems on a six-level climb to the flag.",
   },
   {
+    slug: "combobox-adventure",
+    title: "Combobox Adventure",
+    description:
+      "A short text adventure played entirely through a combobox. Its suggestions are the words you know, your satchel is a multi-select, and one word is never suggested.",
+  },
+  {
     slug: "containment-breach",
     title: "Containment Breach",
     description:
@@ -36,6 +42,12 @@ export const experiments: Experiment[] = [
       "Snake swims through a spreadsheet. Every cell it covers turns into a glowing character, so the body reads as a heat map.",
   },
   {
+    slug: "kanban-push",
+    title: "Kanban Push",
+    description:
+      "Push cards into Done across 12 kanban puzzles. Work around blocked cards, locked columns and WIP limits to finish on par.",
+  },
+  {
     slug: "menu-tetris",
     title: "Menu Tetris",
     description:
@@ -52,5 +64,11 @@ export const experiments: Experiment[] = [
     title: "Slider 3D",
     description:
       "A real-time 3D raycaster rendered purely in vertical range Sliders — grab any wall's ceiling or floor thumb to crush crimson vaults open and walk through.",
+  },
+  {
+    slug: "toast-rhythm",
+    title: "Toast Rhythm",
+    description:
+      "A rhythm game played with toast notifications. Press each toast's button on the kick, swipe the spam away on the clap, and keep the inbox at zero.",
   },
 ];
