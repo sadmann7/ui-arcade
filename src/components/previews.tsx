@@ -279,6 +279,36 @@ export const previews: Record<string, Preview> = {
       </svg>
     ),
   },
+  "kanban-push": {
+    surface: "#e4fa77",
+    behavior: "Kanban · Card transfer · Grid focus",
+    art: (
+      <svg viewBox="0 0 104 80" fill={ink}>
+        <path d="M2 5h30v6H2zm35 0h30v6H37zm35 0h30v6H72z" />
+        <rect x="2" y="17" width="30" height="24" rx="3" />
+        <rect x="37" y="48" width="30" height="24" rx="3" />
+        <path d="M8 23h18v4H8zm0 8h12v4H8z" fill={amber} />
+        <path d="M43 54h18v4H43zm0 8h12v4H43z" fill={violet} />
+        <path
+          d="M40 29h21m-8-8 8 8-8 8"
+          stroke={ink}
+          strokeWidth="4"
+          fill="none"
+        />
+        <rect
+          x="74"
+          y="18"
+          width="26"
+          height="22"
+          rx="3"
+          stroke={ink}
+          strokeWidth="3"
+          strokeDasharray="4 3"
+          fill="none"
+        />
+      </svg>
+    ),
+  },
   "slider-3d": {
     surface: amber,
     behavior: "Slider · Raycaster",
