@@ -6,6 +6,12 @@ export interface Experiment {
 
 export const experiments: Experiment[] = [
   {
+    slug: "accordion-platformer",
+    title: "Accordion Ascent",
+    description:
+      "Ride accordion panels, squash spikes and collect gems on a six-level climb to the flag.",
+  },
+  {
     slug: "combobox-adventure",
     title: "Combobox Adventure",
     description:

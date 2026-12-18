@@ -39,6 +39,27 @@ const gridSnakeBody: [number, number, string][] = [
 ];
 
 export const previews: Record<string, Preview> = {
+  "accordion-platformer": {
+    surface: "#86e9cb",
+    behavior: "Accordion · Platformer",
+    art: (
+      <svg viewBox="0 0 104 80" fill={ink}>
+        <path d="M1 59h32v12H1zm35-20h32v12H36zm35-20h32v12H71zM80 2h20l-5 5 5 5H83v7h-3z" />
+        <path
+          d="M36 54h32v5H36zm0 8h32v5H36zm35-28h32v5H71zm0 8h32v5H71zm0 8h32v5H71z"
+          opacity=".45"
+        />
+        <path d="M8 39h4v4h10v-4h4v6h3v10h-4v2h-4v-2h-8v2H9v-2H5V45h3z" />
+        <path d="M15 46h3v4h-3zm7 0h3v4h-3z" fill="white" />
+        <path
+          d="m50 10 8 10-8 10-8-10z"
+          fill={amber}
+          stroke={ink}
+          strokeWidth="2.5"
+        />
+      </svg>
+    ),
+  },
   "combobox-adventure": {
     surface: "#0a0e13",
     isOutlined: true,
