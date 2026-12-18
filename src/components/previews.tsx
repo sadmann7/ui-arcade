@@ -39,6 +39,71 @@ const gridSnakeBody: [number, number, string][] = [
 ];
 
 export const previews: Record<string, Preview> = {
+  "combobox-adventure": {
+    surface: "#0a0e13",
+    isOutlined: true,
+    behavior: "Combobox · Chips · Live region",
+    art: (
+      <svg viewBox="0 0 104 80">
+        <rect x="64" y="4" width="10" height="22" fill="#2a3644" />
+        <rect x="62" y="2" width="14" height="6" fill={amber} />
+        <path d="M76 5 104 -6V16Z" fill={amber} fillOpacity="0.25" />
+        <rect
+          x="4"
+          y="16"
+          width="70"
+          height="32"
+          fill="#10161d"
+          stroke="#2a3644"
+          strokeWidth="1.5"
+        />
+        <rect x="4" y="20" width="70" height="9" fill="#1b2530" />
+        <rect x="9" y="23" width="16" height="3" fill="#8b96a3" />
+        <rect x="28" y="23" width="18" height="3" fill={amber} />
+        <rect x="9" y="33" width="16" height="3" fill="#8b96a3" />
+        <rect x="28" y="33" width="12" height="3" fill={amber} />
+        <rect x="9" y="41" width="16" height="3" fill="#8b96a3" />
+        <rect x="28" y="41" width="22" height="3" fill={amber} />
+        <rect
+          x="4"
+          y="54"
+          width="96"
+          height="14"
+          fill="#0b1016"
+          stroke={amber}
+          strokeWidth="1.5"
+        />
+        <path
+          d="M9 58 12 61 9 64"
+          fill="none"
+          stroke={amber}
+          strokeWidth="1.5"
+        />
+        <rect x="16" y="59" width="22" height="4" fill="#e9e2d2" />
+        <rect x="39" y="57" width="1.5" height="8" fill="#e9e2d2" />
+        <rect
+          x="4"
+          y="72"
+          width="22"
+          height="7"
+          fill={amber}
+          fillOpacity="0.2"
+          stroke={amber}
+          strokeOpacity="0.5"
+        />
+        <rect
+          x="29"
+          y="72"
+          width="16"
+          height="7"
+          fill={amber}
+          fillOpacity="0.2"
+          stroke={amber}
+          strokeOpacity="0.5"
+        />
+      </svg>
+    ),
+  },
   "containment-breach": {
     surface: red,
     behavior: "Switch · Slider · Agent bridge · OTP",
