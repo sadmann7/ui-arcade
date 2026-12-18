@@ -107,6 +107,27 @@ export const previews: Record<string, Preview> = {
       </svg>
     ),
   },
+  "accordion-platformer": {
+    surface: "#86e9cb",
+    behavior: "Accordion · Platformer",
+    art: (
+      <svg viewBox="0 0 104 80" fill={ink}>
+        <path d="M1 59h32v12H1zm35-20h32v12H36zm35-20h32v12H71zM80 2h20l-5 5 5 5H83v7h-3z" />
+        <path
+          d="M36 54h32v5H36zm0 8h32v5H36zm35-28h32v5H71zm0 8h32v5H71zm0 8h32v5H71z"
+          opacity=".45"
+        />
+        <path d="M8 39h4v4h10v-4h4v6h3v10h-4v2h-4v-2h-8v2H9v-2H5V45h3z" />
+        <path d="M15 46h3v4h-3zm7 0h3v4h-3z" fill="white" />
+        <path
+          d="m50 10 8 10-8 10-8-10z"
+          fill={amber}
+          stroke={ink}
+          strokeWidth="2.5"
+        />
+      </svg>
+    ),
+  },
   "combobox-adventure": {
     surface: "#0a0e13",
     isOutlined: true,
@@ -305,6 +326,25 @@ export const previews: Record<string, Preview> = {
           stroke="#463a2a"
           strokeWidth="1.5"
         />
+      </svg>
+    ),
+  },
+  "form-boss": {
+    surface: "#8060d6",
+    behavior: "Field · Select · Date picker · OTP · Checkbox",
+    art: (
+      <svg viewBox="0 0 96 80" shapeRendering="crispEdges">
+        <path
+          fill={ink}
+          d="M16 14h64v58H16zM6 2h8v8h12v10H10v-6H6zm84 0h-8v8H70v10h16v-6h4z"
+        />
+        <path fill="#fff6d9" d="M20 18h56v50H20z" />
+        <path fill={red} d="M26 22h6v4h-6zm10 0h22v4H36zM26 54h44v8H26z" />
+        <path
+          fill={ink}
+          d="M24 30h8v4h8v4h4v6H28v-4h-4zm48 0h-8v4h-8v4h-4v6h16v-4h4zM40 46h16v4H40z"
+        />
+        <path fill={red} d="M30 38h8v4h-8zm28 0h8v4h-8z" />
       </svg>
     ),
   },

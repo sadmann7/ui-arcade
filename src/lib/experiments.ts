@@ -12,6 +12,12 @@ export const experiments: Experiment[] = [
       "Clear your calendar in a date picker. Hidden meetings are the mines, every open day counts the busy days around it, and the board runs across months you page with the arrows.",
   },
   {
+    slug: "accordion-platformer",
+    title: "Accordion Ascent",
+    description:
+      "Ride accordion panels, squash spikes and collect gems on a six-level climb to the flag.",
+  },
+  {
     slug: "combobox-adventure",
     title: "Combobox Adventure",
     description:
@@ -34,6 +40,12 @@ export const experiments: Experiment[] = [
     title: "Ctrl+F Dungeon",
     description:
       "500 sealed accordion rooms where Ctrl+F (beforematch) is your torch, greedy searches wake Mimics, and a reorderable Tree is your loot satchel.",
+  },
+  {
+    slug: "form-boss",
+    title: "Form Boss",
+    description:
+      "Fight a sign-up form that rewrites its own rules. Submit valid fields to hit back before the validation errors take your last heart.",
   },
   {
     slug: "grid-snake",
