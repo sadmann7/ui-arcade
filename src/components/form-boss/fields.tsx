@@ -82,12 +82,7 @@ export function Challenge({ field, fight, onChange }: ChallengeProps) {
       <FieldLabel className="text-[15px] leading-5 font-semibold">
         {labels[field]}
       </FieldLabel>
-      <Control
-        field={field}
-        hint={hint}
-        value={entry?.value ?? ""}
-        onChange={onChange}
-      />
+      <Control field={field} value={entry?.value ?? ""} onChange={onChange} />
       <FieldDescription className={styles.hint}>{hint}</FieldDescription>
       {error && (
         <FieldError match className={styles.error}>
@@ -99,13 +94,12 @@ export function Challenge({ field, fight, onChange }: ChallengeProps) {
 }
 
 interface ControlProps {
-  hint: string;
   field: FieldId;
   value: string;
   onChange: (value: string) => void;
 }
 
-function Control({ field, hint, value, onChange }: ControlProps) {
+function Control({ field, value, onChange }: ControlProps) {
   switch (field) {
     case "job":
       return (
@@ -267,11 +261,7 @@ function Control({ field, hint, value, onChange }: ControlProps) {
               key={clause}
               className="flex min-h-10 cursor-pointer items-center gap-3 text-[15px]"
             >
-              <Checkbox
-                value={String(index)}
-                aria-description={index === 0 ? hint : undefined}
-                className={styles.check}
-              >
+              <Checkbox value={String(index)} className={styles.check}>
                 <CheckboxIndicator aria-hidden="true">✓</CheckboxIndicator>
               </Checkbox>
               {clause}
