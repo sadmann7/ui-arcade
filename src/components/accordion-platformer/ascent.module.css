@@ -170,11 +170,11 @@
   pointer-events: auto;
 }
 
-.picker button[aria-disabled] {
+.picker button[data-disabled] {
   opacity: 0.52;
   cursor: default;
 }
-.picker button:not([aria-disabled]):hover {
+.picker button:not([data-disabled]):hover {
   background: #444872;
 }
 .counter {
@@ -319,6 +319,10 @@
 
 .inner .trigger {
   padding-inline: 0.75cqw;
+}
+
+.inner .trigger:focus-visible {
+  outline-offset: -3px;
 }
 
 .player,
