@@ -108,12 +108,13 @@ export function useGame({ level, onRestart, sound }: GameOptions) {
       }
       if (game.won) return;
       if (key === "s") {
-        const location = level.floors[game.floor]?.name ?? "in the air";
+        const current = level.floors[game.floor];
+        const location = current ? `at ${current.name}` : "in the air";
         const route = level.floors.map((floor, i) => {
           const rise = Math.round(game.y - (ground[i]?.y ?? 0));
           return `${i + 1} ${floor.name}, ${Math.abs(rise)} ${rise >= 0 ? "up" : "down"}${ground[i]?.spikes ? ", spikes" : ""}${i > 0 && i < 4 && !game.gems.includes(i) ? ", gem" : ""}`;
         });
-        announce(`Pip at ${location}. ${route.join(". ")}. Jump height 110.`);
+        announce(`Pip ${location}. ${route.join(". ")}. Jump height 110.`);
         return;
       }
       const canJump = key === "arrowup" || key === "w";
