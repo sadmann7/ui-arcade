@@ -7,6 +7,7 @@ const leadSlugs = [
   "doom-grid",
   "popup-storm",
   "grid-snake",
+  "calendar-sweeper",
 ];
 
 const shelf = [
