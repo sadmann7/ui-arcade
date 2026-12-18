@@ -38,6 +38,11 @@ function adjacent(from: number, to: number) {
   return dx + dy === 1;
 }
 
+export function neighbor(from: number, step: number) {
+  const to = from + step;
+  return adjacent(from, to) ? to : -1;
+}
+
 export function obstruction(
   level: Level,
   cards: number[],
@@ -46,6 +51,8 @@ export function obstruction(
 ) {
   if (!cards.includes(from)) return "Pick a card first.";
   if (level.goals.includes(from)) return "This card is already done.";
+  if (to < 0 || to >= size * size)
+    return "That push would send the card off the board. Try another direction or undo.";
   if (!adjacent(from, to))
     return "Push one slot at a time, straight across or up and down.";
   const col = to % size;
@@ -57,9 +64,10 @@ export function obstruction(
   const limit = level.limits[col];
   if (from % size !== col && limit && columnCount(cards, col) >= limit)
     return `${columns[col]} is at its WIP limit of ${limit}.`;
-  const behind = from - (to - from);
+  const behind = neighbor(from, from - to);
+  if (behind === -1)
+    return "The card is against the edge. There’s no slot behind it to push from.";
   if (
-    !adjacent(from, behind) ||
     behind % size === lock ||
     level.blocked.includes(behind) ||
     cards.includes(behind)
@@ -79,7 +87,9 @@ export function locationName(cell: number) {
 
 export function directions(level: Level, cards: number[], cell: number) {
   return Object.entries(steps)
-    .filter(([, step]) => !obstruction(level, cards, cell, cell + step))
+    .filter(
+      ([, step]) => !obstruction(level, cards, cell, neighbor(cell, step)),
+    )
     .map(([key]) => key.slice(5).toLowerCase());
 }
 

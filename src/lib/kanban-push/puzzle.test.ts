@@ -5,6 +5,7 @@ import {
   complete,
   type Level,
   lockedColumn,
+  neighbor,
   obstruction,
   size,
   steps,
@@ -17,7 +18,7 @@ function fewestMoves(level: Level) {
     if (complete(level, cards)) return moves;
     for (const from of cards) {
       for (const step of Object.values(steps)) {
-        const to = from + step;
+        const to = neighbor(from, step);
         if (obstruction(level, cards, from, to)) continue;
         const next = cards
           .map((cell) => (cell === from ? to : cell))
@@ -49,7 +50,7 @@ it("requires space in front and behind and never wraps a row", () => {
   expect(push(6, 8)).toMatch(/one slot/);
   expect(push(9, 8)).toMatch(/done/);
   expect(obstruction(level, [5], 5, 4)).toMatch(/one slot/);
-  expect(obstruction(level, [5], 5, 6)).toMatch(/behind/);
+  expect(obstruction(level, [5], 5, 6)).toMatch(/edge.*behind/);
 });
 
 it("limits entry without preventing a move inside a full column", () => {

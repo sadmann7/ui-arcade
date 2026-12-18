@@ -67,6 +67,28 @@ it("keeps one board tab stop and carries focus through selection, undo, delivery
   expect(document.activeElement).toBe(cell(/Fix login, Doing/));
 });
 
+it("distinguishes a push past the edge from a tap several slots away", async () => {
+  const user = userEvent.setup();
+  render(<KanbanPush />);
+  await user.click(cell(/Fix login/));
+  await user.keyboard("{ArrowLeft}{ArrowLeft}");
+  expect(screen.getByText(/off the board/, { selector: "p" })).toBeTruthy();
+  await user.click(cell(/Empty, Done, row 1/));
+  expect(
+    screen.getByText(/Push one slot at a time/, { selector: "p" }),
+  ).toBeTruthy();
+});
+
+it("announces why a finished card can't be selected", async () => {
+  const user = userEvent.setup();
+  render(<KanbanPush />);
+  await user.click(cell(/Fix login/));
+  await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight} ");
+  const message = await screen.findByText(/Fix login is already in Done/);
+  expect(message.closest('[aria-live="polite"]')).toBeTruthy();
+  expect(cell(/Fix login, Done/).getAttribute("aria-selected")).toBe("false");
+});
+
 it("releases with Escape or Tab and restarts after tap moves", async () => {
   const user = userEvent.setup();
   render(<KanbanPush />);

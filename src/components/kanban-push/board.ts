@@ -12,6 +12,7 @@ import {
   type Level,
   locationName,
   lockedColumn,
+  neighbor,
   obstruction,
   position,
   size,
@@ -168,7 +169,8 @@ export const board = definePrimitive({
         onUndo();
       } else if (selected !== null && Object.hasOwn(steps, event.key)) {
         event.preventDefault();
-        push(selected, selected + steps[event.key as keyof typeof steps]);
+        const step = steps[event.key as keyof typeof steps];
+        push(selected, neighbor(selected, step));
       } else {
         if (
           selected !== null &&

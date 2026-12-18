@@ -7,6 +7,7 @@ import { createParts } from "@ui-sdk/react/primitive";
 import { Toggle } from "@ui-sdk/react/toggle";
 import Link from "next/link";
 import * as React from "react";
+import { flushSync } from "react-dom";
 
 import { useSound } from "@/hooks/kanban-push/use-sound";
 import { levels } from "@/lib/kanban-push/levels";
@@ -42,17 +43,10 @@ export function KanbanPush() {
   const [controller] = React.useState(() =>
     createController<BoardController>(),
   );
-  const focusOnAdvance = React.useRef(false);
   const level = levels[index] ?? levels[0];
   const [history, setHistory] = React.useState<number[][]>([]);
   const [selected, setSelected] = React.useState<number | null>(null);
   const [notice, setNotice] = React.useState("");
-  React.useLayoutEffect(() => {
-    if (focusOnAdvance.current) {
-      controller.focusCell(firstCard(level));
-      focusOnAdvance.current = false;
-    }
-  }, [controller, level]);
 
   const { play } = sound;
   const cards = history.at(-1) ?? level.cards;
@@ -81,7 +75,9 @@ export function KanbanPush() {
       return;
     }
     const task = tasks[cards.indexOf(cell)];
-    if (!task || level.goals.includes(cell)) return;
+    if (!task) return;
+    if (level.goals.includes(cell))
+      return announce(`${task} is already in Done. Finished cards can’t move.`);
     if (cell % size === lock) return reject(hint);
     const options = directions(level, cards, cell);
     setSelected(cell);
@@ -163,8 +159,12 @@ export function KanbanPush() {
     setHistory([]);
     setSelected(null);
     setNotice("");
-    focusOnAdvance.current = advance;
-    setIndex(next);
+    if (advance) {
+      flushSync(() => setIndex(next));
+      controller.focusCell(firstCard(destination));
+    } else {
+      setIndex(next);
+    }
     announce(`Level ${next + 1}. ${destination.name}. Par ${destination.par}.`);
   }
 
