@@ -328,6 +328,43 @@ export const previews: Record<string, Preview> = {
       </svg>
     ),
   },
+  "toast-rhythm": {
+    surface: violet,
+    behavior: "Toast · Swipe · Live region",
+    art: (
+      <svg viewBox="0 0 104 80">
+        {[
+          [4, 0.9, sky],
+          [30, 0.55, red],
+          [56, 0.15, sky],
+        ].map(([y, left, accent]) => (
+          <g key={String(y)} transform={`translate(0 ${String(y)})`}>
+            <rect x="6" y="0" width="92" height="20" rx="6" fill={ink} />
+            <rect x="11" y="5" width="10" height="10" rx="3" fill={amber} />
+            <rect x="25" y="6" width="34" height="3" fill="#ede4d3" />
+            <rect x="25" y="11" width="22" height="3" fill="#6b6478" />
+            <rect
+              x="70"
+              y="5"
+              width="22"
+              height="10"
+              rx="5"
+              fill={accent === red ? "none" : String(accent)}
+              stroke={String(accent)}
+              strokeWidth="1.5"
+            />
+            <rect
+              x="11"
+              y="17"
+              width={81 * Number(left)}
+              height="1.5"
+              fill={String(accent)}
+            />
+          </g>
+        ))}
+      </svg>
+    ),
+  },
 };
 
 export const fallbackPreview: Preview = {

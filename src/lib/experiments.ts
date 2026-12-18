@@ -47,4 +47,10 @@ export const experiments: Experiment[] = [
     description:
       "A real-time 3D raycaster rendered purely in vertical range Sliders — grab any wall's ceiling or floor thumb to crush crimson vaults open and walk through.",
   },
+  {
+    slug: "toast-rhythm",
+    title: "Toast Rhythm",
+    description:
+      "A rhythm game played with toast notifications. Press each toast's button on the kick, swipe the spam away on the clap, and keep the inbox at zero.",
+  },
 ];
