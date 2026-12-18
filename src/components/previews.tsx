@@ -240,6 +240,25 @@ export const previews: Record<string, Preview> = {
       </svg>
     ),
   },
+  "form-boss": {
+    surface: "#8060d6",
+    behavior: "Field · Select · Date picker · OTP · Checkbox",
+    art: (
+      <svg viewBox="0 0 96 80" shapeRendering="crispEdges">
+        <path
+          fill={ink}
+          d="M16 14h64v58H16zM6 2h8v8h12v10H10v-6H6zm84 0h-8v8H70v10h16v-6h4z"
+        />
+        <path fill="#fff6d9" d="M20 18h56v50H20z" />
+        <path fill={red} d="M26 22h6v4h-6zm10 0h22v4H36zM26 54h44v8H26z" />
+        <path
+          fill={ink}
+          d="M24 30h8v4h8v4h4v6H28v-4h-4zm48 0h-8v4h-8v4h-4v6h16v-4h4zM40 46h16v4H40z"
+        />
+        <path fill={red} d="M30 38h8v4h-8zm28 0h8v4h-8z" />
+      </svg>
+    ),
+  },
   "grid-snake": {
     surface: "#090f1a",
     isOutlined: true,

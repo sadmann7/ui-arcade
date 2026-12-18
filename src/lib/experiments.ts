@@ -30,6 +30,12 @@ export const experiments: Experiment[] = [
       "500 sealed accordion rooms where Ctrl+F (beforematch) is your torch, greedy searches wake Mimics, and a reorderable Tree is your loot satchel.",
   },
   {
+    slug: "form-boss",
+    title: "Form Boss",
+    description:
+      "Fight a sign-up form that rewrites its own rules. Submit valid fields to hit back before the validation errors take your last heart.",
+  },
+  {
     slug: "grid-snake",
     title: "Grid Snake",
     description:
