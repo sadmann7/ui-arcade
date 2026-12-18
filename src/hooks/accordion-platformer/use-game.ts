@@ -89,7 +89,14 @@ export function useGame({ level, onRestart, sound }: GameOptions) {
       )
         return;
       const key = event.key.toLowerCase();
-      if (event.shiftKey && !/^[1-6]$/.test(key)) return;
+      if (/^[1-6]$/.test(key)) {
+        if (!game.won && !event.repeat)
+          field
+            ?.querySelector<HTMLButtonElement>(`[data-key="${key}"]`)
+            ?.click();
+        return;
+      }
+      if (event.shiftKey) return;
       if (key === "escape") {
         resetInput();
         document.querySelector<HTMLAnchorElement>("[data-gallery]")?.focus();
@@ -107,13 +114,6 @@ export function useGame({ level, onRestart, sound }: GameOptions) {
           return `${i + 1} ${floor.name}, ${Math.abs(rise)} ${rise >= 0 ? "up" : "down"}${ground[i]?.spikes ? ", spikes" : ""}${i > 0 && i < 4 && !game.gems.includes(i) ? ", gem" : ""}`;
         });
         announce(`Pip at ${location}. ${route.join(". ")}. Jump height 110.`);
-        return;
-      }
-      if (/^[1-6]$/.test(key)) {
-        if (!event.repeat)
-          field
-            ?.querySelector<HTMLButtonElement>(`[data-key="${key}"]`)
-            ?.click();
         return;
       }
       const canJump = key === "arrowup" || key === "w";
