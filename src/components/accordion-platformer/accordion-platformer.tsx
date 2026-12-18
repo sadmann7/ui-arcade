@@ -123,6 +123,7 @@ interface CourseProps {
 function Course({ level, index, onStart, sound, focusLevel }: CourseProps) {
   const { stage, player, press, release, gems, won, message, announce } =
     useGame({ level, onRestart: () => onStart(index), sound });
+  const panelChanges = React.useRef<string[]>([]);
   const title = React.useRef<HTMLHeadingElement>(null);
   const next = React.useRef<HTMLButtonElement>(null);
   const first = level.floors[0];
@@ -133,11 +134,16 @@ function Course({ level, index, onStart, sound, focusLevel }: CourseProps) {
     else if (focusLevel) title.current?.focus({ preventScroll: true });
   }, [won, focusLevel]);
 
-  function onChange(name: string, open: boolean, hasSpikes = false) {
+  function onPanelChange(name: string, open: boolean, hasSpikes = false) {
     sound.play(open ? "lift" : "close");
-    announce(
+    panelChanges.current.push(
       `${name} ${open ? "raised" : "lowered"}.${hasSpikes ? (open ? " Spikes up." : " Spikes crushed.") : ""}`,
     );
+  }
+
+  function announcePanels() {
+    announce(panelChanges.current.join(" "));
+    panelChanges.current = [];
   }
 
   return (
@@ -198,6 +204,7 @@ function Course({ level, index, onStart, sound, focusLevel }: CourseProps) {
           aria-label="Platforms"
           multiple={!level.isSingle}
           inert={won}
+          onValueChange={announcePanels}
           defaultValue={level.floors.flatMap((floor, i) =>
             floor.isOpen ? [String(i + 1)] : [],
           )}
@@ -211,7 +218,7 @@ function Course({ level, index, onStart, sound, focusLevel }: CourseProps) {
               className={styles.floor}
               data-hazard={floor.hasSpikes || undefined}
               onOpenChange={(open) =>
-                onChange(floor.name, open, floor.hasSpikes)
+                onPanelChange(floor.name, open, floor.hasSpikes)
               }
               style={{
                 bottom: `${100 - (100 * floor.top) / HEIGHT}%`,
@@ -255,6 +262,7 @@ function Course({ level, index, onStart, sound, focusLevel }: CourseProps) {
                   {floor.boost && (
                     <Accordion
                       aria-label="Extra lift"
+                      onValueChange={announcePanels}
                       className={styles.inner}
                       style={{
                         paddingBlockStart: `calc(${(100 * floor.lift) / HEIGHT}cqh - var(--row))`,
@@ -262,7 +270,7 @@ function Course({ level, index, onStart, sound, focusLevel }: CourseProps) {
                     >
                       <AccordionItem
                         value="6"
-                        onOpenChange={(open) => onChange("Boost", open)}
+                        onOpenChange={(open) => onPanelChange("Boost", open)}
                       >
                         <AccordionHeader render={<h4 />}>
                           <AccordionTrigger

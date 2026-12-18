@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
+import { virtual } from "@guidepup/virtual-screen-reader";
 import {
   act,
   cleanup,
   fireEvent,
   render,
   screen,
+  waitFor,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createAgent } from "@ui-sdk/react/agent";
@@ -55,6 +57,31 @@ it("uses the same accordion triggers for shortcuts and Tab navigation", async ()
     screen.getByRole("link", { name: "Gallery" }),
   );
 });
+
+it.each([
+  [4, "1", "3", "Trail lowered. Vale raised."],
+  [6, "", "1", "Thorn lowered. Spikes crushed. Trail raised."],
+] as const)(
+  "announces both lifts once when switching on level %i",
+  async (level, start, key, announcement) => {
+    const user = userEvent.setup();
+    render(<AccordionPlatformer />);
+    for (let i = 1; i < level; i++) await user.click(button(/Next level/));
+    if (start) await user.keyboard(start);
+    await virtual.start({ container: screen.getByRole("status") });
+    try {
+      await virtual.clearSpokenPhraseLog();
+      await user.keyboard(key);
+      await waitFor(async () => {
+        expect(await virtual.spokenPhraseLog()).toEqual([
+          `polite: ${announcement}`,
+        ]);
+      });
+    } finally {
+      await virtual.stop();
+    }
+  },
+);
 
 it("remembers mute across visits", async () => {
   const user = userEvent.setup();
