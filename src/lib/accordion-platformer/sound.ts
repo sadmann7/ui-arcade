@@ -1,5 +1,7 @@
 import type { GameEvent } from "./game";
 
+const STORAGE_KEY = "accordion-platformer:muted";
+
 const notes: Record<GameEvent | "lift" | "close", number[]> = {
   jump: [330, 494],
   land: [165],
@@ -14,8 +16,42 @@ const notes: Record<GameEvent | "lift" | "close", number[]> = {
 
 export function createSound() {
   let audio: AudioContext | undefined;
+  let muted: boolean | undefined;
+  const listeners = new Set<() => void>();
+
+  function isMuted() {
+    if (muted === undefined) {
+      try {
+        muted = localStorage.getItem(STORAGE_KEY) === "true";
+      } catch {
+        muted = false;
+      }
+    }
+    return muted;
+  }
+
+  function setMuted(next: boolean) {
+    muted = next;
+    try {
+      localStorage.setItem(STORAGE_KEY, String(next));
+    } catch {}
+    if (next) close();
+    else {
+      unlock();
+      play("gem");
+    }
+    for (const listener of listeners) listener();
+  }
+
+  function subscribe(listener: () => void) {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  }
 
   function unlock() {
+    if (isMuted()) return;
     try {
       audio ??= new AudioContext();
       if (audio.state === "suspended") void audio.resume().catch(() => {});
@@ -47,5 +83,5 @@ export function createSound() {
     audio = undefined;
   }
 
-  return { unlock, play, close };
+  return { unlock, play, close, isMuted, setMuted, subscribe };
 }

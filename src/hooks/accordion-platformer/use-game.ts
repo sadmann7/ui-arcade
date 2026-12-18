@@ -16,10 +16,9 @@ interface GameOptions {
   level: Level;
   onRestart: () => void;
   sound: ReturnType<typeof createSound>;
-  isMuted: boolean;
 }
 
-export function useGame({ level, onRestart, sound, isMuted }: GameOptions) {
+export function useGame({ level, onRestart, sound }: GameOptions) {
   const stage = React.useRef<HTMLDivElement>(null);
   const player = React.useRef<HTMLDivElement>(null);
   const input = React.useRef({ held: new Set<string>(), jump: false });
@@ -27,9 +26,6 @@ export function useGame({ level, onRestart, sound, isMuted }: GameOptions) {
   const [won, setWon] = React.useState(false);
   const [message, setMessage] = React.useState("");
   const restart = React.useEffectEvent(onRestart);
-  const unlock = React.useEffectEvent(() => {
-    if (!isMuted) sound.unlock();
-  });
 
   const announce = React.useCallback((text: string) => {
     setMessage((previous) => (previous === text ? text + "\u00a0" : text));
@@ -45,6 +41,7 @@ export function useGame({ level, onRestart, sound, isMuted }: GameOptions) {
   }, []);
 
   React.useEffect(() => {
+    const { unlock } = sound;
     const field = stage.current;
     const sprite = player.current;
     if (!field || !sprite) return;

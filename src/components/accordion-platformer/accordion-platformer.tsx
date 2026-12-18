@@ -29,7 +29,11 @@ export function AccordionPlatformer() {
   const [index, setIndex] = React.useState(0);
   const [attempt, setAttempt] = React.useState(0);
   const [sound] = React.useState(createSound);
-  const [isMuted, setMuted] = React.useState(false);
+  const isMuted = React.useSyncExternalStore(
+    sound.subscribe,
+    sound.isMuted,
+    () => false,
+  );
   const level = levels[index];
 
   React.useEffect(() => sound.close, [sound]);
@@ -62,14 +66,7 @@ export function AccordionPlatformer() {
               aria-label="Mute sound"
               title={isMuted ? "Unmute sound" : "Mute sound"}
               pressed={isMuted}
-              onPressedChange={(muted) => {
-                setMuted(muted);
-                if (muted) sound.close();
-                else {
-                  sound.unlock();
-                  sound.play("gem");
-                }
-              }}
+              onPressedChange={sound.setMuted}
             >
               <Icon
                 path={
@@ -89,7 +86,6 @@ export function AccordionPlatformer() {
           index={index}
           onStart={onStart}
           sound={sound}
-          isMuted={isMuted}
         />
         <div className={styles.legend}>
           <span>
@@ -122,19 +118,11 @@ interface CourseProps {
   index: number;
   onStart: (index: number) => void;
   sound: ReturnType<typeof createSound>;
-  isMuted: boolean;
 }
 
-function Course({
-  level,
-  index,
-  onStart,
-  sound,
-  isMuted,
-  focusLevel,
-}: CourseProps) {
+function Course({ level, index, onStart, sound, focusLevel }: CourseProps) {
   const { stage, player, press, release, gems, won, message, announce } =
-    useGame({ level, onRestart: () => onStart(index), sound, isMuted });
+    useGame({ level, onRestart: () => onStart(index), sound });
   const title = React.useRef<HTMLHeadingElement>(null);
   const next = React.useRef<HTMLButtonElement>(null);
   const first = level.floors[0];

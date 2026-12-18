@@ -26,6 +26,7 @@ beforeAll(() => {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  localStorage.clear();
 });
 
 function button(name: RegExp) {
@@ -53,6 +54,30 @@ it("uses the same accordion triggers for shortcuts and Tab navigation", async ()
   expect(document.activeElement).toBe(
     screen.getByRole("link", { name: "Gallery" }),
   );
+});
+
+it("remembers mute across visits", async () => {
+  const user = userEvent.setup();
+  const view = render(<AccordionPlatformer />);
+  await user.click(button(/Mute sound/));
+  view.unmount();
+  render(<AccordionPlatformer />);
+  expect(button(/Mute sound/).getAttribute("aria-pressed")).toBe("true");
+  await user.click(button(/Mute sound/));
+  expect(localStorage.getItem("accordion-platformer:muted")).toBe("false");
+});
+
+it("still toggles sound when storage is blocked", async () => {
+  const user = userEvent.setup();
+  vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    throw new Error("Storage blocked");
+  });
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new Error("Storage blocked");
+  });
+  render(<AccordionPlatformer />);
+  await user.click(button(/Mute sound/));
+  expect(button(/Mute sound/).getAttribute("aria-pressed")).toBe("true");
 });
 
 it("switches a single accordion, opens the child and resets the level", async () => {
