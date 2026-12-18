@@ -1,3 +1,5 @@
+import * as React from "react";
+
 import styles from "./ascent.module.css";
 
 export function Pip() {
@@ -104,6 +106,9 @@ const near = ridge([58, 79, 64, 82, 76, 91, 78, 91, 63, 80, 56], 5);
 const trees = [forest(1), forest(2)];
 
 export function Landscape() {
+  const skyId = React.useId();
+  const rockId = React.useId();
+
   return (
     <svg
       aria-hidden
@@ -113,18 +118,18 @@ export function Landscape() {
       shapeRendering="crispEdges"
     >
       <defs>
-        <linearGradient id="twilight" x2="0" y2="1">
+        <linearGradient id={skyId} x2="0" y2="1">
           <stop stopColor="#141738" />
           <stop offset=".34" stopColor="#393679" />
           <stop offset=".59" stopColor="#ad6f9c" />
           <stop offset=".76" stopColor="#ffad84" />
         </linearGradient>
-        <linearGradient id="rock" x2="0" y2="1">
+        <linearGradient id={rockId} x2="0" y2="1">
           <stop stopColor="#534889" />
           <stop offset="1" stopColor="#272751" />
         </linearGradient>
       </defs>
-      <rect width="250" height="130" fill="url(#twilight)" />
+      <rect width="250" height="130" fill={`url(#${skyId})`} />
       {Array.from({ length: 108 }, (_, i) => (
         <path
           key={i}
@@ -153,7 +158,7 @@ export function Landscape() {
         d="M42 60h2v-3h2v-3h3v2h2v3h2v2h-3v-1h-2v-2h-2v3h-2v1h-2zM101 60h2v-4h2v-3h2v-4h2v-2h2v3h2v3h2v3h2v3h-3v-2h-2v-1h-2v-3h-2v4h-3v2h-2v2h-2zM168 58h2v-2h2v-2h2v2h3v3h-4v-1h-2v2h-3z"
         fill="#a67ba9"
       />
-      <path d={near} fill="url(#rock)" />
+      <path d={near} fill={`url(#${rockId})`} />
       <path d={trees[0]} fill="#272551" />
       <path d={trees[1]} fill="#181933" />
       <path

@@ -123,6 +123,7 @@ interface CourseProps {
 function Course({ level, index, onStart, sound, focusLevel }: CourseProps) {
   const { stage, player, press, release, gems, won, message, announce } =
     useGame({ level, onRestart: () => onStart(index), sound });
+  const hintId = React.useId();
   const panelChanges = React.useRef<string[]>([]);
   const title = React.useRef<HTMLHeadingElement>(null);
   const next = React.useRef<HTMLButtonElement>(null);
@@ -184,7 +185,7 @@ function Course({ level, index, onStart, sound, focusLevel }: CourseProps) {
                 <Icon path="m9 5 7 7-7 7" />
               </Button>
             </div>
-            <h2 tabIndex={-1} ref={title} aria-describedby="level-hint">
+            <h2 tabIndex={-1} ref={title} aria-describedby={hintId}>
               <span className="sr-only">Level {index + 1}. </span>
               {level.name}
             </h2>
@@ -325,7 +326,7 @@ function Course({ level, index, onStart, sound, focusLevel }: CourseProps) {
           </div>
         )}
       </div>
-      <p className={styles.hint} id="level-hint">
+      <p className={styles.hint} id={hintId}>
         <Icon path="M9 18h6m-5 3h4M9 15v-1a6 6 0 1 1 6 0v1z" />
         {won
           ? "All three gems collected!"
